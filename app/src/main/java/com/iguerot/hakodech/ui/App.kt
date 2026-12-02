@@ -1,7 +1,11 @@
 package com.iguerot.hakodech.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -60,11 +64,12 @@ fun IguerotApp(vm: AppViewModel) {
     Scaffold(
         containerColor = Cream,
         topBar = {
+          Column(Modifier.background(ForestBrush)) {
             CenterAlignedTopAppBar(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("אגרות קודש", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text("IGUEROT HAKODECH", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
+                        Text("אגרות קודש", color = GoldBright, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+                        Text("IGUEROT HAKODECH", color = GoldLight, fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 4.sp)
                     }
                 },
                 navigationIcon = {
@@ -75,11 +80,15 @@ fun IguerotApp(vm: AppViewModel) {
                 actions = {
                     Text("בס״ד", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 14.dp))
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Forest)
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
             )
+            Box(Modifier.fillMaxWidth().height(2.dp).background(GoldBrush))
+          }
         },
         bottomBar = {
-            NavigationBar(containerColor = Color.White) {
+          Column {
+            Box(Modifier.fillMaxWidth().height(1.5.dp).background(GoldBrush))
+            NavigationBar(containerColor = ForestDark) {
                 TABS.forEachIndexed { i, t ->
                     NavigationBarItem(
                         selected = vm.tab == i && open == null && !ohel && !settingsOpen,
@@ -87,12 +96,14 @@ fun IguerotApp(vm: AppViewModel) {
                         icon = { Icon(t.icon, contentDescription = t.label) },
                         label = { Text(t.label, fontSize = 11.sp) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Forest, selectedTextColor = Forest,
-                            indicatorColor = GoldLight, unselectedIconColor = Muted, unselectedTextColor = Muted
+                            selectedIconColor = GoldBright, selectedTextColor = GoldBright,
+                            indicatorColor = Emerald, unselectedIconColor = GoldLight.copy(alpha = .55f),
+                            unselectedTextColor = GoldLight.copy(alpha = .55f)
                         )
                     )
                 }
             }
+          }
         }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {

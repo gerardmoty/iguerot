@@ -12,17 +12,29 @@ android {
         applicationId = "com.iguerot.hakodech"
         minSdk = 23
         targetSdk = 35
-        versionCode = 4
-        versionName = "2.2"
+        versionCode = 5
+        versionName = "2.3"
+    }
+
+    // Clé de signature PERMANENTE : chaque nouvel APK remplace le précédent sans désinstaller.
+    // Ne jamais supprimer ni remplacer le fichier iguerot-release.jks.
+    signingConfigs {
+        create("iguerot") {
+            storeFile = file("iguerot-release.jks")
+            storePassword = "iguerot2026"
+            keyAlias = "iguerot"
+            keyPassword = "iguerot2026"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("iguerot")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // APK installable directement (signé avec la clé de debug).
-            // Pour le Play Store, remplacer par votre propre clé de signature.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("iguerot")
         }
     }
 

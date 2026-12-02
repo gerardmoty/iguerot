@@ -1,5 +1,21 @@
-IGUEROT HAKODECH — version 2.2
+IGUEROT HAKODECH — version 2.3
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
+
+==================================================================
+NOUVEAUTÉS DE LA VERSION 2.3
+==================================================================
+
+- Nouvelle présentation émeraude et or : bandeaux en dégradé, filets dorés,
+  titres en caractères à empattement.
+- Nouvelle roue des 12 tribus : anneau d'or perlé, parts émeraude, médaillon
+  יעקב, index doré. « אין עוד מלבדו — Ein Od Milvado » remplace le mot hasard.
+- Photo du Rabbi au Ohel sur le bouton et l'écran de demande de bénédiction
+  (fichier app/src/main/res/drawable-nodpi/photo_ohel.jpg, fourni par
+  l'éditeur ; vérifier les droits de la photo avant une diffusion publique).
+- Clé de signature permanente (app/iguerot-release.jks) : à partir de cette
+  version, chaque nouvel APK s'installe par-dessus le précédent, sans
+  désinstaller. NE JAMAIS SUPPRIMER CE FICHIER (en garder une copie).
+  Seule l'installation de la 2.3 demande une dernière désinstallation.
 
 ==================================================================
 NOUVEAUTÉS DE LA VERSION 2.2
@@ -76,10 +92,10 @@ CE QUE FAIT L'APPLICATION
    source, la date à laquelle le texte a été repris, un bouton
    « Vérifier sur koulam.app » et un bouton de partage de la référence.
 
-5. Roue du hasard → une vraie lettre
+5. Roue des 12 tribus → une vraie lettre (Ein Od Milvado)
    La roue tire un numéro uniformément parmi toutes les lettres numérotées
    du sommaire, trouve la page qui la contient et affiche CETTE lettre.
-   Sans connexion : tirage parmi les lettres déjà enregistrées.
+   Sans connexion : la roue choisit parmi les lettres déjà enregistrées.
 
 6. Favoris et historique
    Cœur dans l'en-tête d'une lettre pour l'ajouter aux favoris.
@@ -158,5 +174,5 @@ core/KoulamParser.kt   lecture du sommaire et découpage des pages en lettres
 core/Search.kt         thèmes, construction des recherches, surlignage
 core/TextNorm.kt       normalisation (accents, apostrophes, hébreu)
 data/LetterDatabase.kt base SQLite : lettres, index FTS4, favoris, historique
-data/LetterRepository.kt téléchargement, cache, tirage aléatoire, synchronisation
+data/LetterRepository.kt téléchargement, cache, roue, synchronisation
 ui/*                   écrans Compose (Recherche, Lettre, Roue, Favoris, Historique, Ohel)

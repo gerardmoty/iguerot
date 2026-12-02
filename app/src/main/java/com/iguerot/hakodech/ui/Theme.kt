@@ -3,6 +3,7 @@ package com.iguerot.hakodech.ui
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -10,15 +11,25 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import com.iguerot.hakodech.core.Highlighter
 
-val Forest = Color(0xFF263F35)
-val ForestDark = Color(0xFF1B2E26)
-val Gold = Color(0xFFC5A568)
-val GoldLight = Color(0xFFE9DDBF)
-val GoldDeep = Color(0xFF8A6D3B)
-val Cream = Color(0xFFF7F2E8)
-val Ink = Color(0xFF26352E)
-val Muted = Color(0xFF6B756F)
-val Highlight = Color(0x66C5A568)
+// Palette « émeraude et or »
+val Forest = Color(0xFF0F3B2E)       // émeraude profond
+val ForestDark = Color(0xFF08261D)
+val Emerald = Color(0xFF1F5C47)
+val EmeraldLight = Color(0xFF2E7D62)
+val Gold = Color(0xFFCFA54A)         // or antique
+val GoldLight = Color(0xFFF3E3B5)
+val GoldBright = Color(0xFFF5DC8E)
+val GoldDeep = Color(0xFF8C6A1F)
+val Cream = Color(0xFFFBF7EE)        // parchemin
+val Ink = Color(0xFF1E2B25)
+val Muted = Color(0xFF66706A)
+val Highlight = Color(0x66CFA54A)
+val CardBorder = Color(0x59CFA54A)
+
+/** Dégradé or (reflets) pour anneaux, filets et boutons. */
+val GoldBrush = Brush.linearGradient(listOf(Color(0xFFA97C1F), GoldBright, Color(0xFFC9982F), GoldBright, Color(0xFFA97C1F)))
+/** Dégradé émeraude pour les bandeaux. */
+val ForestBrush = Brush.verticalGradient(listOf(Color(0xFF14483A), ForestDark))
 
 @Composable
 fun IguerotTheme(content: @Composable () -> Unit) {
@@ -30,7 +41,7 @@ fun IguerotTheme(content: @Composable () -> Unit) {
             background = Cream, onBackground = Ink,
             surface = Color.White, onSurface = Ink,
             surfaceVariant = Color(0xFFF1EADB), onSurfaceVariant = Muted,
-            outline = Color(0xFFD8CBAE),
+            outline = CardBorder,
         ),
         content = content
     )

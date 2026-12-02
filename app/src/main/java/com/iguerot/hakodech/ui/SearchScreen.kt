@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -89,7 +90,7 @@ fun SearchScreen(vm: AppViewModel) {
             }
         }
         item {
-            Text("Retrouver une lettre", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Forest)
+            Text("Retrouver une lettre", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif)
             Text("Par thème, mot-clé ou numéro de lettre.", color = Muted)
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
@@ -108,7 +109,7 @@ fun SearchScreen(vm: AppViewModel) {
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); vm.submitSearch() }),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Gold, unfocusedBorderColor = Color(0xFFD8CBAE),
+                    focusedBorderColor = Gold, unfocusedBorderColor = CardBorder,
                     focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
                 )
             )
@@ -123,11 +124,11 @@ fun SearchScreen(vm: AppViewModel) {
                         label = { Text(t.label) },
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = Color.White, labelColor = Forest,
-                            selectedContainerColor = Forest, selectedLabelColor = Gold
+                            selectedContainerColor = Forest, selectedLabelColor = GoldBright
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true, selected = selected,
-                            borderColor = Color(0xFFD8CBAE), selectedBorderColor = Forest
+                            borderColor = CardBorder, selectedBorderColor = Forest
                         )
                     )
                 }
@@ -181,7 +182,7 @@ private fun CorpusCard(vm: AppViewModel) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Color(0xFFEDE3CC))
+        border = BorderStroke(1.dp, CardBorder)
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -237,11 +238,11 @@ fun LetterCard(letter: Letter, terms: List<String>, subtitle: String? = null, on
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Color(0xFFEDE3CC))
+        border = BorderStroke(1.dp, CardBorder)
     ) {
         Column(Modifier.padding(15.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(letter.title, color = Forest, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(letter.title, color = Forest, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
                 if (subtitle != null) Text(subtitle, color = Muted, fontSize = 11.sp)
             }
             Text(

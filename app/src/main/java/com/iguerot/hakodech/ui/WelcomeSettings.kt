@@ -65,7 +65,7 @@ import com.iguerot.hakodech.data.Settings
 
 @Composable
 private fun goldFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = Gold, unfocusedBorderColor = Color(0xFFD8CBAE),
+    focusedBorderColor = Gold, unfocusedBorderColor = CardBorder,
     focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
 )
 
@@ -88,7 +88,7 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
     val emailOk = Settings.isValidEmail(email)
     val ok = name.isNotBlank() && emailOk
 
-    Box(Modifier.fillMaxSize().background(Forest).safeDrawingPadding()) {
+    Box(Modifier.fillMaxSize().background(ForestBrush).safeDrawingPadding()) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -96,7 +96,8 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
         ) {
             Text("בס״ד", color = Gold, fontSize = 14.sp, modifier = Modifier.align(Alignment.End))
             Spacer(Modifier.height(10.dp))
-            Text("אגרות קודש", color = Gold, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text("אגרות קודש", color = GoldBright, fontSize = 38.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+            Box(Modifier.width(120.dp).height(2.dp).background(GoldBrush))
             Text("IGUEROT HAKODECH", color = Color.White, fontSize = 15.sp, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold)
             Text(
                 "Les lettres du Rabbi de Loubavitch en français",
@@ -105,7 +106,7 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
             Spacer(Modifier.height(6.dp))
             Card(colors = CardDefaults.cardColors(containerColor = Cream), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Bienvenue", color = Forest, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Bienvenue", color = Forest, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
                     Text("Pour entrer dans l'application, indique ton prénom et ton adresse e-mail.", color = Muted, fontSize = 14.sp)
                     OutlinedTextField(
                         name, { name = it }, Modifier.fillMaxWidth(),
@@ -132,8 +133,10 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
                             if (ok) { askNotif(); onDone(name, email, consent) }
                         },
                         modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = Gold)
-                    ) { Text("Entrer", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+                        colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = GoldBright),
+                        border = BorderStroke(1.5.dp, GoldBrush),
+                        shape = RoundedCornerShape(26.dp)
+                    ) { Text("Entrer", fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif) }
                     Text(
                         "Ton prénom et ton e-mail sont transmis à l'éditeur de l'application, uniquement pour " +
                             "te tenir informé(e) si tu as coché la case. Ils ne sont ni vendus ni partagés. " +
@@ -172,7 +175,7 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Forest) }
             Text("Réglages", color = Forest, fontWeight = FontWeight.SemiBold)
         }
-        HorizontalDivider(color = Color(0xFFEDE3CC))
+        HorizontalDivider(color = CardBorder)
 
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -257,7 +260,7 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Color(0xFFEDE3CC))
+        border = BorderStroke(1.dp, CardBorder)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title.uppercase(), color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)

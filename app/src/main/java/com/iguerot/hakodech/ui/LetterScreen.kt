@@ -90,7 +90,7 @@ fun LetterScreen(
                 )
             }
         }
-        HorizontalDivider(color = Color(0xFFEDE3CC))
+        HorizontalDivider(color = CardBorder)
 
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
@@ -138,7 +138,7 @@ fun LetterScreen(
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, Color(0xFFEDE3CC))
+                border = BorderStroke(1.dp, CardBorder)
             ) {
                 SelectionContainer {
                     Text(
@@ -154,10 +154,11 @@ fun LetterScreen(
 
             // Référence et source
             Card(
-                colors = CardDefaults.cardColors(containerColor = Forest),
-                shape = RoundedCornerShape(16.dp)
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.5.dp, GoldBrush)
             ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Column(Modifier.fillMaxWidth().background(ForestBrush).padding(16.dp)) {
                     Text("RÉFÉRENCE", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(letter.reference, color = Color.White)
