@@ -182,9 +182,14 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SettingsCard("Lecture") {
-                SwitchRow("Bouton « Écouter la lettre »", "Lecture à voix haute avec la voix française du téléphone.", settings.voiceEnabled) {
+                SwitchRow("Bouton « Écouter la lettre »", "Lecture des lettres à voix haute.", settings.voiceEnabled) {
                     settings.updateVoice(it)
                 }
+                if (settings.voiceEnabled) SwitchRow(
+                    "Voix Aurore",
+                    "Voix française naturelle (Internet la première fois, puis gardée sur le téléphone). Désactivée : voix du téléphone.",
+                    settings.useAurore
+                ) { settings.updateAurore(it) }
                 Text("Taille du texte des lettres : ${settings.textSize.toInt()}", color = Ink, fontSize = 14.sp)
                 Slider(
                     value = settings.textSize, onValueChange = { settings.updateTextSize(it) },
@@ -242,13 +247,25 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
                 }
             }
 
+            SettingsCard("Partager") {
+                Button(
+                    onClick = {
+                        val msg = "Découvre l'application Iguerot Hakodech : les lettres du Rabbi en français, " +
+                            "la roue des 12 tribus et la demande de bénédiction au Ohel." +
+                            (if (Config.PARTAGE_URL.isNotBlank()) "\n\nTéléchargement : ${Config.PARTAGE_URL}" else "")
+                        val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, msg) }
+                        context.startActivity(Intent.createChooser(send, "Partager l'application"))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = GoldBright)
+                ) { Text("Partager l'application") }
+                if (Config.PARTAGE_URL.isBlank()) Text("Le lien de téléchargement sera ajouté prochainement.", color = Muted, fontSize = 12.sp)
+            }
+
             SettingsCard("À propos") {
                 Text("Iguerot Hakodech — version ${BuildConfig.VERSION_NAME}", color = Ink, fontSize = 14.sp)
-                Text(
-                    "Traductions françaises des lettres du Rabbi publiées par Koulam (koulam.app). " +
-                        "Les textes sont repris tels quels, avec leur référence et un lien vers la source.",
-                    color = Muted, fontSize = 13.sp
-                )
+                Text("Les lettres du Rabbi de Loubavitch en français.", color = Muted, fontSize = 13.sp)
+                Text("Traductions : koulam.app", color = Muted.copy(alpha = .7f), fontSize = 11.sp)
             }
             Spacer(Modifier.height(20.dp))
         }

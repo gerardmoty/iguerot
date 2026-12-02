@@ -1,0 +1,34 @@
+SERVEUR VOCAL — VOIX AURORE (ElevenLabs)
+
+Rôle : garder la clé ElevenLabs en sécurité et fabriquer l'audio des lettres.
+Chaque passage n'est fabriqué qu'UNE fois, puis réutilisé pour tous les utilisateurs.
+
+Projet Netlify déjà créé : iguerot-voix  (https://iguerot-voix.netlify.app)
+Variable déjà réglée : APP_TOKEN (identifie l'application).
+
+À FAIRE UNE SEULE FOIS
+1. ElevenLabs : ouvrir la voix Aurore dans la Voice Library et cliquer « + »
+   (ajouter à My Voices). Un abonnement payant est nécessaire : les voix de la
+   Voice Library ne sont pas utilisables par l'API avec le compte gratuit.
+2. ElevenLabs > Developers > API Keys : créer une clé (droit « Text to Speech »
+   et « Voices : lecture »). La copier — ne la donner à personne, ni dans un chat.
+3. Netlify > projet iguerot-voix > Project configuration > Environment variables
+   > Add a variable : clé ELEVENLABS_API_KEY, valeur = la clé copiée,
+   cocher « Contains secret values ».
+4. Netlify > projet iguerot-voix > Project configuration > Build & deploy
+   > Link repository > GitHub > gerardmoty/iguerot.
+   Base directory : serveur-voix    (laisser le reste par défaut) > Deploy.
+5. Vérifier : ouvrir https://iguerot-voix.netlify.app/voix/verifier
+   (réponse « acces_refuse » = normal sans le jeton ; pour tester avec le jeton,
+   demander à Claude). Ou simplement écouter une lettre dans l'application.
+
+RÉGLAGES DE LA VOIX (variables Netlify facultatives, puis « Trigger deploy »)
+  STABILITY  0 à 1   (défaut 0.5)  plus haut = plus régulier
+  STYLE      0 à 1   (défaut 0.15) plus haut = plus expressif
+  SPEED      0.7–1.2 (défaut 0.95) vitesse de lecture
+  SIMILARITY 0 à 1   (défaut 0.75) fidélité à la voix d'origine
+  MODEL_ID   défaut eleven_multilingual_v2
+Changer un réglage refabrique l'audio (nouveaux crédits) pour les lettres réécoutées.
+
+DÉPENSES : seuls les passages jamais lus coûtent des crédits. ElevenLabs s'arrête
+au quota de l'abonnement (aucun dépassement sans facturation à l'usage activée).

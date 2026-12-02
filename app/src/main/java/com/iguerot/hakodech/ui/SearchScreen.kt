@@ -194,7 +194,7 @@ private fun CorpusCard(vm: AppViewModel) {
                         color = Forest, fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        "${fmt(vm.localPages)} / ${fmt(totalPages)} pages de koulam.app · ${fmt(LetterRepository.ANNOUNCED_LETTERS)} lettres annoncées",
+                        "${fmt(vm.localPages)} / ${fmt(totalPages)} pages · ${fmt(LetterRepository.ANNOUNCED_LETTERS)} lettres dans la collection",
                         color = Muted, fontSize = 12.sp
                     )
                 }
