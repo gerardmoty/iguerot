@@ -44,6 +44,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.iguerot.hakodech.data.Letter
+import com.iguerot.hakodech.data.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.VolumeUp
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -55,10 +61,12 @@ fun LetterScreen(
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onBack: () -> Unit,
+    settings: Settings,
+    speaker: Speaker,
 ) {
     val uri = LocalUriHandler.current
     val context = LocalContext.current
-    var fontSize by remember { mutableFloatStateOf(17f) }
+    val fontSize = settings.textSize
     val body = remember(letter.id, highlightTerms) { highlightedTerms(letter.body, highlightTerms) }
 
     Column(Modifier.fillMaxSize()) {
@@ -68,10 +76,10 @@ fun LetterScreen(
         ) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Forest) }
             Text(letter.title, color = Forest, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            TextButton(onClick = { fontSize = (fontSize - 1f).coerceAtLeast(13f) }) {
+            TextButton(onClick = { settings.updateTextSize(fontSize - 1f) }) {
                 Text("A−", color = Muted, fontSize = 14.sp)
             }
-            TextButton(onClick = { fontSize = (fontSize + 1f).coerceAtMost(26f) }) {
+            TextButton(onClick = { settings.updateTextSize(fontSize + 1f) }) {
                 Text("A+", color = Muted, fontSize = 18.sp)
             }
             IconButton(onClick = onToggleFavorite) {
@@ -97,6 +105,35 @@ fun LetterScreen(
                 letter.date.ifBlank { "Date non indiquée dans la source" },
                 color = GoldDeep, fontWeight = FontWeight.Medium
             )
+
+            if (settings.voiceEnabled) {
+                val mine = speaker.isFor(letter.id)
+                val st = if (mine) speaker.state else Speaker.State.IDLE
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Button(
+                        onClick = { speaker.toggle(letter.id, listOf(letter.date, letter.body).filter { it.isNotBlank() }.joinToString("\n\n")) },
+                        colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = Gold),
+                        shape = RoundedCornerShape(24.dp)
+                    ) {
+                        Icon(if (st == Speaker.State.SPEAKING) Icons.Default.Pause else Icons.Default.VolumeUp, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            when (st) {
+                                Speaker.State.SPEAKING -> "Pause"
+                                Speaker.State.PAUSED -> "Reprendre"
+                                Speaker.State.IDLE -> "Écouter la lettre"
+                            }, color = Color.White
+                        )
+                    }
+                    if (st != Speaker.State.IDLE) {
+                        Spacer(Modifier.width(6.dp))
+                        TextButton(onClick = { speaker.stop() }) {
+                            Icon(Icons.Default.Stop, null, tint = Forest); Text("Arrêter", color = Forest)
+                        }
+                    }
+                }
+                speaker.error?.let { Text(it, color = Color(0xFF9E3D32), fontSize = 12.sp) }
+            }
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),

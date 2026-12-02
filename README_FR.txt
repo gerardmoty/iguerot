@@ -1,5 +1,43 @@
-IGUEROT HAKODECH — version 2.0
+IGUEROT HAKODECH — version 2.2
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
+
+==================================================================
+NOUVEAUTÉS DE LA VERSION 2.2
+==================================================================
+
+- Accueil : au premier lancement, prénom + e-mail obligatoires, et une case
+  (non cochée par défaut) « être prévenu(e) des nouvelles lettres ».
+- Liste des inscrits envoyée dans votre tableau Google Sheets (voir plus bas).
+- Alerte « nouvelles lettres » : vérification automatique une fois par jour
+  et à chaque ouverture ; notification + bandeau « Télécharger ».
+- « Écouter la lettre » : lecture à voix haute (voix française d'Android,
+  hors ligne), avec pause, reprise et arrêt. Désactivable dans les réglages.
+- Roue des 12 tribus en hébreu, avec יעקב au centre.
+- בס״ד en haut à droite de chaque écran.
+- Roue dentée (en haut à gauche) : réglages voix, taille du texte, alertes,
+  profil, boutons WhatsApp, à propos.
+- Encadré Tsedaka avant l'envoi d'une lettre au Ohel, avec lien vers la page
+  de dons officielle d'Ohel Chabad.
+
+PERSONNALISER (un seul fichier : app/src/main/java/com/iguerot/hakodech/Config.kt)
+  WHATSAPP_FRANCE / WHATSAPP_ISRAEL : vos numéros, chiffres seulement,
+    ex. "33612345678" et "972501234567". Vides = boutons masqués.
+  INSCRIPTION_URL : adresse de votre tableau (étapes ci-dessous).
+  DON_URL : page de dons (par défaut celle d'Ohel Chabad).
+  Sur GitHub : ouvrir le fichier, crayon, modifier, « Commit changes » →
+  le nouvel APK se fabrique tout seul dans « Actions ».
+
+LISTE DES INSCRITS DANS GOOGLE SHEETS (gratuit, 5 minutes)
+  1. Créer un tableau vide sur sheets.google.com (ex. « Inscrits Iguerot »).
+  2. Menu Extensions > Apps Script. Effacer le contenu, coller le contenu du
+     fichier google-sheets/inscriptions.gs, enregistrer.
+  3. Déployer > Nouveau déploiement > roue dentée « Application Web ».
+     Exécuter en tant que : Moi. Qui a accès : Tout le monde. Déployer,
+     autoriser avec votre compte Google.
+  4. Copier l'adresse qui finit par /exec et la coller dans Config.kt
+     (INSCRIPTION_URL = "https://script.google.com/macros/s/.../exec").
+  Les inscriptions faites avant cette étape restent en attente sur les
+  téléphones et partent automatiquement après la mise à jour.
 
 ==================================================================
 CE QUE FAIT L'APPLICATION
@@ -78,7 +116,7 @@ Méthode A — Android Studio
 Méthode B — sans rien installer (GitHub)
   1. Déposer ce dossier dans un dépôt GitHub.
   2. L'onglet « Actions » construit automatiquement l'APK
-     (workflow .github/workflows/build-apk.yml) et lance les tests.
+     (workflow .github/workflows/main.yml) et lance les tests.
   3. Télécharger l'artefact « IguerotHakodech-apk ».
 
 Installation sur le téléphone : copier l'APK, l'ouvrir, autoriser

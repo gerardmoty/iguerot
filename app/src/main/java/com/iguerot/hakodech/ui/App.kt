@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -40,10 +43,16 @@ private val TABS = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IguerotApp(vm: AppViewModel) {
+    if (!vm.settings.registered) {
+        WelcomeScreen { name, email, consent -> vm.register(name, email, consent) }
+        return
+    }
     val open = vm.openLetter
-    val ohel = vm.showOhel && open == null
-    BackHandler(enabled = open == null && !ohel && vm.tab != 0) { vm.tab = 0 }
+    val settingsOpen = vm.showSettings && open == null
+    val ohel = vm.showOhel && open == null && !settingsOpen
+    BackHandler(enabled = open == null && !ohel && !settingsOpen && vm.tab != 0) { vm.tab = 0 }
     BackHandler(enabled = ohel) { vm.showOhel = false }
+    BackHandler(enabled = settingsOpen) { vm.showSettings = false }
     BackHandler(enabled = open != null) { vm.closeLetter() }
 
     LaunchedEffect(vm.tab) { if (vm.tab >= 2) vm.loadLists() }
@@ -58,6 +67,14 @@ fun IguerotApp(vm: AppViewModel) {
                         Text("IGUEROT HAKODECH", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
                     }
                 },
+                navigationIcon = {
+                    IconButton(onClick = { if (open != null) vm.closeLetter(); vm.showSettings = true }) {
+                        Icon(Icons.Default.Settings, contentDescription = "Réglages", tint = Gold)
+                    }
+                },
+                actions = {
+                    Text("בס״ד", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 14.dp))
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Forest)
             )
         },
@@ -65,8 +82,8 @@ fun IguerotApp(vm: AppViewModel) {
             NavigationBar(containerColor = Color.White) {
                 TABS.forEachIndexed { i, t ->
                     NavigationBarItem(
-                        selected = vm.tab == i && open == null && !ohel,
-                        onClick = { if (open != null) vm.closeLetter(); vm.showOhel = false; vm.tab = i },
+                        selected = vm.tab == i && open == null && !ohel && !settingsOpen,
+                        onClick = { if (open != null) vm.closeLetter(); vm.showOhel = false; vm.showSettings = false; vm.tab = i },
                         icon = { Icon(t.icon, contentDescription = t.label) },
                         label = { Text(t.label, fontSize = 11.sp) },
                         colors = NavigationBarItemDefaults.colors(
@@ -86,6 +103,15 @@ fun IguerotApp(vm: AppViewModel) {
                     isFavorite = vm.openIsFavorite,
                     onToggleFavorite = vm::toggleFavorite,
                     onBack = vm::closeLetter,
+                    settings = vm.settings,
+                    speaker = vm.speaker,
+                )
+            } else if (settingsOpen) {
+                SettingsScreen(
+                    settings = vm.settings,
+                    onAlertsChanged = { vm.setAlerts(it) },
+                    onEditProfile = { n, e, c -> vm.register(n, e, c) },
+                    onBack = { vm.showSettings = false }
                 )
             } else if (ohel) {
                 OhelScreen(onBack = { vm.showOhel = false })

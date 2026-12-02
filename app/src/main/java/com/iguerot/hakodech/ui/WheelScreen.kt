@@ -34,6 +34,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,16 +48,28 @@ import kotlin.random.Random
 
 private const val SPIN_MS = 2800
 
+/** Les douze fils de Yaakov, chefs des tribus d'Israël. */
+private val TRIBES = listOf("ראובן", "שמעון", "לוי", "יהודה", "יששכר", "זבולון", "דן", "נפתלי", "גד", "אשר", "יוסף", "בנימין")
+
 @Composable
 fun WheelScreen(vm: AppViewModel) {
     val rotation = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
+    val measurer = rememberTextMeasurer()
+    val labels = remember(measurer) {
+        TRIBES.mapIndexed { i, t ->
+            measurer.measure(
+                AnnotatedString(t),
+                style = TextStyle(color = if (i % 2 == 0) Gold else Forest, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            )
+        }
+    }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("La roue des lettres", fontSize = 24.sp, color = Forest, fontWeight = FontWeight.Bold)
+        Text("La roue des 12 tribus", fontSize = 24.sp, color = Forest, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(
             "Le hasard choisit une lettre parmi toute la collection.",
@@ -61,7 +77,7 @@ fun WheelScreen(vm: AppViewModel) {
         )
         Spacer(Modifier.height(18.dp))
 
-        Box(Modifier.size(270.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(300.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize().padding(6.dp)) {
                 val count = 12
                 val sweep = 360f / count
@@ -73,18 +89,24 @@ fun WheelScreen(vm: AppViewModel) {
                     for (i in 0 until count) {
                         val a = Math.toRadians((i * sweep).toDouble())
                         drawLine(Gold, center, Offset(center.x + r * cos(a).toFloat(), center.y + r * sin(a).toFloat()), strokeWidth = 2f)
-                        val m = Math.toRadians((i * sweep + sweep / 2).toDouble())
-                        drawCircle(
-                            if (i % 2 == 0) Gold else Forest, radius = r * .035f,
-                            center = Offset(center.x + r * .78f * cos(m).toFloat(), center.y + r * .78f * sin(m).toFloat())
-                        )
+                        // Nom de la tribu, écrit au milieu de sa part, lisible depuis le bord.
+                        val label = labels[i]
+                        rotate(i * sweep + sweep / 2 + 90f, pivot = center) {
+                            drawText(
+                                label,
+                                topLeft = Offset(
+                                    center.x - label.size.width / 2f,
+                                    center.y - r * .68f - label.size.height / 2f
+                                )
+                            )
+                        }
                     }
                 }
                 drawCircle(Gold, radius = r, style = Stroke(width = 8f))
-                drawCircle(Color.White, radius = r * .30f)
-                drawCircle(Gold, radius = r * .30f, style = Stroke(width = 4f))
+                drawCircle(Color.White, radius = r * .27f)
+                drawCircle(Gold, radius = r * .27f, style = Stroke(width = 4f))
             }
-            Text("אגרות\nקודש", color = Forest, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
+            Text("יעקב", color = Forest, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
             Text("▼", Modifier.align(Alignment.TopCenter).offset(y = (-10).dp), color = Color(0xFF9E3D32), fontSize = 26.sp)
         }
 

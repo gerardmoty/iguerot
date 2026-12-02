@@ -69,7 +69,11 @@ class LetterDatabase(context: Context) : SQLiteOpenHelper(context, "iguerot.db",
                     if (e.first != null) put("first", e.first) else putNull("first")
                     if (e.last != null) put("last", e.last) else putNull("last")
                 }
-                // Conserver fetched_at / letter_count si la page existe déjà
+                // Conserver fetched_at / letter_count si la page existe déjà,
+                // sauf si sa plage a changé (nouvelles lettres ajoutées) : elle sera retéléchargée.
+                db.rawQuery("SELECT last FROM pages WHERE page = ?", arrayOf(e.page.toString())).use { c ->
+                    if (c.moveToFirst() && !c.isNull(0) && e.last != null && c.getInt(0) != e.last) cv.put("fetched_at", 0)
+                }
                 val updated = db.update("pages", cv, "page = ?", arrayOf(e.page.toString()))
                 if (updated == 0) db.insert("pages", null, cv)
             }

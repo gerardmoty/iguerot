@@ -11,6 +11,9 @@ import com.iguerot.hakodech.core.SearchQuery
 import com.iguerot.hakodech.core.Theme
 import com.iguerot.hakodech.data.Letter
 import com.iguerot.hakodech.data.LetterRepository
+import com.iguerot.hakodech.data.NewLetters
+import com.iguerot.hakodech.data.Registration
+import com.iguerot.hakodech.data.Settings
 import com.iguerot.hakodech.data.SourceException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -27,6 +30,11 @@ data class SyncState(
 class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val repo = LetterRepository(app)
+    val settings = Settings(app)
+    val speaker = Speaker(app)
+
+    var showSettings by mutableStateOf(false)
+    var newLetters by mutableIntStateOf(settings.newLettersBanner); private set
 
     // Navigation
     var tab by mutableIntStateOf(0)
@@ -64,8 +72,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         refreshStats()
-        viewModelScope.launch { try { repo.pageIndex() } catch (e: SourceException) {} ; refreshStats() }
+        viewModelScope.launch {
+            try { repo.pageIndex() } catch (e: SourceException) {}
+            refreshStats()
+            if (settings.registered) afterRegistration()
+        }
     }
+
+    override fun onCleared() { speaker.shutdown(); super.onCleared() }
+
+    /** Inscription au premier lancement. */
+    fun register(name: String, email: String, consent: Boolean) {
+        settings.saveProfile(name, email, consent)
+        viewModelScope.launch { afterRegistration() }
+    }
+
+    private suspend fun afterRegistration() {
+        Registration.sendIfPending(settings)
+        NewLetters.schedule(getApplication<Application>(), settings.alertsEnabled)
+        try {
+            NewLetters.check(getApplication<Application>())
+            newLetters = settings.newLettersBanner
+            refreshStats()
+        } catch (e: SourceException) { }
+    }
+
+    fun setAlerts(enabled: Boolean) = NewLetters.schedule(getApplication<Application>(), enabled)
+
+    fun dismissNewLetters() { settings.newLettersBanner = 0; newLetters = 0 }
 
     fun refreshStats() = viewModelScope.launch {
         val (l, p) = repo.stats()
@@ -148,6 +182,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------ Lettre
 
     fun open(letter: Letter, highlight: List<String> = emptyList()) {
+        if (openLetter?.id != letter.id) speaker.stop()
         openLetter = letter
         openHighlight = highlight
         viewModelScope.launch {
@@ -157,6 +192,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun closeLetter() {
+        speaker.stop()
         openLetter = null
         loadLists()
     }

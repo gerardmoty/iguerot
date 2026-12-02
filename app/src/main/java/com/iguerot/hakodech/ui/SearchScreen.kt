@@ -67,6 +67,27 @@ fun SearchScreen(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { OhelButton { vm.showOhel = true } }
+        if (vm.newLetters > 0) item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = GoldLight),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, Gold)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (vm.newLetters == 1) "Une nouvelle lettre publiée !" else "${fmt(vm.newLetters)} nouvelles lettres publiées !",
+                            color = Forest, fontWeight = FontWeight.Bold
+                        )
+                        Text("Touchez « Télécharger » pour les ajouter.", color = Ink, fontSize = 12.sp)
+                    }
+                    Button(
+                        onClick = { vm.dismissNewLetters(); vm.startSync() },
+                        colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = Gold)
+                    ) { Text("Télécharger") }
+                }
+            }
+        }
         item {
             Text("Retrouver une lettre", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Forest)
             Text("Par thème, mot-clé ou numéro de lettre.", color = Muted)

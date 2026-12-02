@@ -62,6 +62,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.iguerot.hakodech.R
+import com.iguerot.hakodech.Config
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.filled.VolunteerActivism
 
 const val OHEL_EMAIL = "ohel@ohelchabad.org"
 const val OHEL_FORM_URL = "https://www.ohelchabad.org/templates/articlecco_cdo/aid/78453/jewish/Send-A-Letter-Online.htm"
@@ -228,6 +231,30 @@ fun OhelScreen(onBack: () -> Unit) {
                 OutlinedTextField(signerName, { signerName = it }, Modifier.weight(1f), label = { Text("Ton prénom") }, singleLine = true, colors = fieldColors)
                 Spacer(Modifier.width(6.dp))
                 OutlinedTextField(signerMother, { signerMother = it }, Modifier.weight(1f), label = { Text("Nom de ta mère") }, singleLine = true, colors = fieldColors)
+            }
+
+            // Tsedaka avant d'écrire au Rabbi
+            Card(
+                colors = CardDefaults.cardColors(containerColor = GoldLight),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, Gold)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text("Tsedaka", color = Forest, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(
+                        "Il est de coutume de donner la tsedaka avant d'écrire au Rabbi.",
+                        color = Ink, fontSize = 13.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { uri.openUri(Config.DON_URL) },
+                        border = BorderStroke(1.dp, Forest)
+                    ) {
+                        Icon(Icons.Default.VolunteerActivism, null, tint = Forest)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Faire un don au Ohel", color = Forest)
+                    }
+                }
             }
 
             Button(
