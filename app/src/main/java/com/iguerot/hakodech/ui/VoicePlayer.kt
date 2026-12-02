@@ -11,6 +11,9 @@ import androidx.compose.runtime.setValue
 import com.iguerot.hakodech.Config
 import com.iguerot.hakodech.data.Settings
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.plus
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -43,7 +46,12 @@ class VoicePlayer(private val context: Context, private val settings: Settings) 
     val error: String? get() = notice ?: if (usingFallback) fallback.error else null
 
     private val fallback = Speaker(context)
-    private val scope = MainScope()
+    /** Filet de sécurité : aucune erreur de lecture ne doit fermer l'application. */
+    private val scope = MainScope() + CoroutineExceptionHandler { _, _ ->
+        loading = false; state = Speaker.State.IDLE
+    }
+    /** Serveur vocal injoignable pendant cette session : on passe directement à la voix du téléphone. */
+    private var serverDown = false
     private val cacheDir = File(context.filesDir, "voix-aurore").apply { mkdirs() }
 
     private var currentKey: Long = -1
@@ -56,7 +64,7 @@ class VoicePlayer(private val context: Context, private val settings: Settings) 
 
     fun isFor(key: Long) = currentKey == key
 
-    private val aurorePossible get() = settings.useAurore && Config.VOIX_URL.isNotBlank()
+    private val aurorePossible get() = settings.useAurore && Config.VOIX_URL.isNotBlank() && !serverDown
 
     fun toggle(key: Long, text: String) {
         if (currentKey != key) {
@@ -104,17 +112,21 @@ class VoicePlayer(private val context: Context, private val settings: Settings) 
         state = Speaker.State.SPEAKING
         job = scope.launch {
             try {
-                var i = start
-                var nextFile = async(Dispatchers.IO) { audioFor(i) }
-                while (i < parts.size) {
-                    loading = !cached(i)
-                    val file = nextFile.await()
-                    loading = false
-                    index = i
-                    // Préparer le passage suivant pendant la lecture de celui-ci.
-                    if (i + 1 < parts.size) { val n = i + 1; nextFile = async(Dispatchers.IO) { audioFor(n) } }
-                    playFile(file)
-                    i++
+                // supervisorScope : une erreur réseau reste dans ce bloc (rattrapée plus bas)
+                // au lieu de remonter et de fermer l'application.
+                supervisorScope {
+                    var i = start
+                    var nextFile = async(Dispatchers.IO) { audioFor(i) }
+                    while (i < parts.size) {
+                        loading = !cached(i)
+                        val file = nextFile.await()
+                        loading = false
+                        index = i
+                        // Préparer le passage suivant pendant la lecture de celui-ci.
+                        if (i + 1 < parts.size) { val n = i + 1; nextFile = async(Dispatchers.IO) { audioFor(n) } }
+                        playFile(file)
+                        i++
+                    }
                 }
                 state = Speaker.State.IDLE
                 index = 0
@@ -126,6 +138,7 @@ class VoicePlayer(private val context: Context, private val settings: Settings) 
                 player?.release(); player = null
                 state = Speaker.State.IDLE
                 usingFallback = true
+                serverDown = true
                 notice = if (!online()) "Pas de connexion : lecture avec la voix du téléphone."
                          else "Voix Aurore momentanément indisponible : lecture avec la voix du téléphone."
                 val rest = parts.drop(index).joinToString("\n\n")
