@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Illustration stylisée du Ohel (enceinte de pierre ouverte vers le ciel), vert forêt et or -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <!-- ciel -->
+    <path android:fillColor="#263F35" android:pathData="M0,0h320v180h-320z"/>
+    <path android:fillColor="#2F4C40" android:pathData="M160,10a90,90 0 1 1 -0.1,0z"/>
+    <path android:fillColor="#3A5A4C" android:pathData="M160,40a58,58 0 1 1 -0.1,0z"/>
+    <!-- lumière -->
+    <path android:fillColor="#C5A568" android:fillAlpha="0.35" android:pathData="M160,22a26,26 0 1 1 -0.1,0z"/>
+    <path android:fillColor="#E9DDBF" android:pathData="M160,32a16,16 0 1 1 -0.1,0z"/>
+    <!-- sol -->
+    <path android:fillColor="#1B2E26" android:pathData="M0,150h320v30h-320z"/>
+    <!-- murs de pierre -->
+    <path android:fillColor="#E9DDBF" android:pathData="M70,80h180v72h-180z"/>
+    <path android:fillColor="#D8CBAE" android:pathData="M70,80h180v8h-180z"/>
+    <path android:strokeColor="#C5A568" android:strokeWidth="1.2"
+        android:pathData="M70,100h180 M70,116h180 M70,132h180 M100,88v12 M140,88v12 M180,88v12 M220,88v12 M85,100v16 M125,100v16 M195,100v16 M235,100v16 M100,116v16 M220,116v16 M85,132v20 M235,132v20"/>
+    <!-- portail -->
+    <path android:fillColor="#8A6D3B" android:pathData="M138,152v-34a22,22 0 0 1 44,0v34z"/>
+    <path android:fillColor="#1B2E26" android:pathData="M144,152v-32a16,16 0 0 1 32,0v32z"/>
+    <!-- bougies -->
+    <path android:fillColor="#F7F2E8" android:pathData="M150,142h4v10h-4z M158,140h4v12h-4z M166,142h4v10h-4z"/>
+    <path android:fillColor="#C5A568" android:pathData="M152,135c2,3 2,6 0,7c-2,-1 -2,-4 0,-7z M160,133c2,3 2,6 0,7c-2,-1 -2,-4 0,-7z M168,135c2,3 2,6 0,7c-2,-1 -2,-4 0,-7z"/>
+    <!-- arbres -->
+    <path android:fillColor="#1B2E26" android:pathData="M30,150l14,-50l14,50z M262,150l14,-56l14,56z M290,150l10,-36l10,36z"/>
+</vector>

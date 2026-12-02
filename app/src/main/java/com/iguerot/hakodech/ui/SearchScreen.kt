@@ -1,0 +1,236 @@
+package com.iguerot.hakodech.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.iguerot.hakodech.core.Highlighter
+import com.iguerot.hakodech.core.Themes
+import com.iguerot.hakodech.data.Letter
+import com.iguerot.hakodech.data.LetterRepository
+import java.text.NumberFormat
+import java.util.Locale
+
+private val fr: NumberFormat = NumberFormat.getIntegerInstance(Locale.FRANCE)
+fun fmt(n: Int): String = fr.format(n).replace(' ', ' ').replace(' ', ' ')
+
+@Composable
+fun SearchScreen(vm: AppViewModel) {
+    val focus = LocalFocusManager.current
+    val q = vm.query
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item { OhelButton { vm.showOhel = true } }
+        item {
+            Text("Retrouver une lettre", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Forest)
+            Text("Par thème, mot-clé ou numéro de lettre.", color = Muted)
+            Spacer(Modifier.height(12.dp))
+            OutlinedTextField(
+                value = vm.queryText,
+                onValueChange = vm::onQueryChange,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Ex. guérison, Parnassa, 1234…") },
+                leadingIcon = { Icon(Icons.Default.Search, null, tint = Forest) },
+                trailingIcon = {
+                    if (vm.queryText.isNotEmpty()) IconButton(onClick = { vm.onQueryChange("") }) {
+                        Icon(Icons.Default.Clear, contentDescription = "Effacer")
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); vm.submitSearch() }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Gold, unfocusedBorderColor = Color(0xFFD8CBAE),
+                    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
+                )
+            )
+        }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(Themes.all) { t ->
+                    val selected = vm.activeTheme == t
+                    FilterChip(
+                        selected = selected,
+                        onClick = { focus.clearFocus(); vm.onThemeClick(t) },
+                        label = { Text(t.label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = Color.White, labelColor = Forest,
+                            selectedContainerColor = Forest, selectedLabelColor = Gold
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true, selected = selected,
+                            borderColor = Color(0xFFD8CBAE), selectedBorderColor = Forest
+                        )
+                    )
+                }
+            }
+        }
+        item { CorpusCard(vm) }
+
+        if (vm.searching) item {
+            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.Center) {
+                CircularProgressIndicator(color = Gold)
+            }
+        } else if (!q.isNone) {
+            item {
+                val head = when {
+                    q.number != null -> if (vm.results.isEmpty()) "" else "Lettre n°${q.number}"
+                    vm.resultTotal == 0 -> "Aucune lettre trouvée"
+                    vm.resultTotal == 1 -> "1 lettre trouvée"
+                    else -> "${fmt(vm.resultTotal)} lettres trouvées"
+                }
+                if (head.isNotEmpty()) Text(head, color = Forest, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                q.theme?.let { th ->
+                    Text(
+                        "Recherche élargie (« ${th.label} ») : " + th.terms.joinToString(", ") { it.removeSuffix("*") },
+                        color = Muted, fontSize = 12.sp
+                    )
+                }
+                if (vm.resultTotal > vm.results.size && q.number == null) {
+                    Text("Affichage des ${vm.results.size} premières, par ordre de numéro.", color = Muted, fontSize = 12.sp)
+                }
+                vm.searchMessage?.let { Text(it, color = Color(0xFF9E3D32)) }
+                if (q.number == null && vm.localLetters < LetterRepository.ANNOUNCED_LETTERS && vm.resultTotal == 0) {
+                    Text(
+                        "La recherche par mot-clé porte sur les lettres enregistrées sur le téléphone. " +
+                            "Télécharge la collection ci-dessus pour chercher dans toutes les lettres.",
+                        color = Muted, fontSize = 13.sp
+                    )
+                }
+            }
+            items(vm.results, key = { it.id }) { letter ->
+                LetterCard(letter, q.highlightTerms) { vm.open(letter, q.highlightTerms) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CorpusCard(vm: AppViewModel) {
+    val s = vm.sync
+    val totalPages = if (s.totalPages > 0) s.totalPages else LetterRepository.TOTAL_PAGES_FALLBACK
+    val complete = vm.localPages >= totalPages && !s.running
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, Color(0xFFEDE3CC))
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.CloudDownload, null, tint = Gold, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "${fmt(vm.localLetters)} lettres sur le téléphone",
+                        color = Forest, fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "${fmt(vm.localPages)} / ${fmt(totalPages)} pages de koulam.app · ${fmt(LetterRepository.ANNOUNCED_LETTERS)} lettres annoncées",
+                        color = Muted, fontSize = 12.sp
+                    )
+                }
+            }
+            if (s.running) {
+                Spacer(Modifier.height(10.dp))
+                LinearProgressIndicator(
+                    progress = { if (s.totalPages == 0) 0f else s.donePages.toFloat() / s.totalPages },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Gold, trackColor = GoldLight
+                )
+                Spacer(Modifier.height(6.dp))
+                Text("Téléchargement page ${s.donePages} / ${s.totalPages}… (l'application doit rester ouverte)", color = Muted, fontSize = 12.sp)
+                OutlinedButton(onClick = vm::stopSync, modifier = Modifier.fillMaxWidth()) { Text("Mettre en pause") }
+            } else if (!complete) {
+                Spacer(Modifier.height(10.dp))
+                Button(
+                    onClick = vm::startSync,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = Color.White)
+                ) {
+                    Text(if (vm.localPages == 0) "Télécharger toute la collection" else "Reprendre le téléchargement")
+                }
+                Text(
+                    "Une seule fois (quelques minutes, Wi-Fi conseillé). Ensuite la recherche fonctionne hors ligne.",
+                    color = Muted, fontSize = 12.sp
+                )
+            }
+            s.error?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(it, color = Color(0xFF9E3D32), fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+@Composable
+fun LetterCard(letter: Letter, terms: List<String>, subtitle: String? = null, onClick: () -> Unit) {
+    val snip = remember(letter.id, terms) { Highlighter.snippet(letter.body, terms) }
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, Color(0xFFEDE3CC))
+    ) {
+        Column(Modifier.padding(15.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(letter.title, color = Forest, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                if (subtitle != null) Text(subtitle, color = Muted, fontSize = 11.sp)
+            }
+            Text(
+                letter.date.ifBlank { "Date non indiquée dans la source" },
+                color = GoldDeep, fontSize = 12.sp, fontWeight = FontWeight.Medium
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(highlighted(snip.text, snip.ranges), color = Ink, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 5)
+            Spacer(Modifier.height(6.dp))
+            Text("Lire la lettre  →", color = Forest, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
+    }
+}

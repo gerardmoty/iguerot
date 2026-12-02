@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lettre (enveloppe ouverte avec feuille) en or sur fond vert forêt -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- feuille -->
+    <path android:fillColor="#F7F2E8" android:pathData="M38,30h32a3,3 0 0 1 3,3v30h-38v-30a3,3 0 0 1 3,-3z"/>
+    <path android:fillColor="#C5A568" android:pathData="M43,38h22v2.5h-22z M43,44h22v2.5h-22z M43,50h15v2.5h-15z"/>
+    <!-- enveloppe -->
+    <path android:fillColor="#C5A568" android:pathData="M30,50l24,16l24,-16v26a3,3 0 0 1 -3,3h-42a3,3 0 0 1 -3,-3z"/>
+    <path android:fillColor="#8A6D3B" android:pathData="M30,79l20,-15l4,2.7l4,-2.7l20,15z"/>
+</vector>
