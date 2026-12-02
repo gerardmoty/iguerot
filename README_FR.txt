@@ -7,7 +7,7 @@ NOUVEAUTÉS DE LA VERSION 2.4
 
 - Voix « Aurore » (ElevenLabs) pour « Écouter la lettre », avec pause,
   reprise et arrêt. La clé ElevenLabs reste sur un serveur sécurisé
-  (dossier serveur-voix, projet Netlify iguerot-voix) : jamais dans l'APK.
+  (dossier serveur-voix, projet Netlify iguerot-aurore) : jamais dans l'APK.
 - Cache double : chaque passage est fabriqué une seule fois sur le serveur
   (partagé par tous) et gardé sur le téléphone (réécoute hors ligne, sans frais).
 - Sans Internet ou si le serveur ne répond pas : voix du téléphone en secours.

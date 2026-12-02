@@ -20,7 +20,7 @@ object Config {
     /** Serveur vocal (voix Aurore d'ElevenLabs). La clé ElevenLabs n'est PAS ici :
      *  elle reste sur le serveur Netlify (variable ELEVENLABS_API_KEY).
      *  Vide = l'application utilise la voix du téléphone. */
-    const val VOIX_URL = "https://iguerot-voix.netlify.app/voix"
+    const val VOIX_URL = "https://iguerot-aurore.netlify.app/voix"
     /** Jeton qui identifie l'application auprès du serveur vocal (variable APP_TOKEN sur Netlify). */
     const val VOIX_TOKEN = "ihk_HOFXxFcl3W18kmHbqNCOvqqYg2rDO7pU"
 

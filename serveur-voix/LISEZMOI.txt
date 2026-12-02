@@ -3,7 +3,7 @@ SERVEUR VOCAL — VOIX AURORE (ElevenLabs)
 Rôle : garder la clé ElevenLabs en sécurité et fabriquer l'audio des lettres.
 Chaque passage n'est fabriqué qu'UNE fois, puis réutilisé pour tous les utilisateurs.
 
-Projet Netlify déjà créé : iguerot-voix  (https://iguerot-voix.netlify.app)
+Projet Netlify déjà créé : iguerot-aurore  (https://iguerot-aurore.netlify.app)
 Variable déjà réglée : APP_TOKEN (identifie l'application).
 
 À FAIRE UNE SEULE FOIS
@@ -12,13 +12,13 @@ Variable déjà réglée : APP_TOKEN (identifie l'application).
    Voice Library ne sont pas utilisables par l'API avec le compte gratuit.
 2. ElevenLabs > Developers > API Keys : créer une clé (droit « Text to Speech »
    et « Voices : lecture »). La copier — ne la donner à personne, ni dans un chat.
-3. Netlify > projet iguerot-voix > Project configuration > Environment variables
+3. Netlify > projet iguerot-aurore > Project configuration > Environment variables
    > Add a variable : clé ELEVENLABS_API_KEY, valeur = la clé copiée,
    cocher « Contains secret values ».
-4. Netlify > projet iguerot-voix > Project configuration > Build & deploy
+4. Netlify > projet iguerot-aurore > Project configuration > Build & deploy
    > Link repository > GitHub > gerardmoty/iguerot.
    Base directory : serveur-voix    (laisser le reste par défaut) > Deploy.
-5. Vérifier : ouvrir https://iguerot-voix.netlify.app/voix/verifier
+5. Vérifier : ouvrir https://iguerot-aurore.netlify.app/voix/verifier
    (réponse « acces_refuse » = normal sans le jeton ; pour tester avec le jeton,
    demander à Claude). Ou simplement écouter une lettre dans l'application.
 
