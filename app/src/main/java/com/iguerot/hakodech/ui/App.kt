@@ -122,7 +122,8 @@ fun IguerotApp(vm: AppViewModel) {
                     settings = vm.settings,
                     onAlertsChanged = { vm.setAlerts(it) },
                     onEditProfile = { n, e, c -> vm.register(n, e, c) },
-                    onBack = { vm.showSettings = false }
+                    onBack = { vm.showSettings = false },
+                    voice = vm.speaker
                 )
             } else if (ohel) {
                 OhelScreen(onBack = { vm.showOhel = false })

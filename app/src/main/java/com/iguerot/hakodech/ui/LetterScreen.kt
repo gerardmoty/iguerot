@@ -41,9 +41,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
 import com.iguerot.hakodech.data.Letter
 import com.iguerot.hakodech.data.Settings
 import androidx.compose.material3.Button
@@ -55,6 +65,7 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LetterScreen(
     letter: Letter,
@@ -69,6 +80,28 @@ fun LetterScreen(
     val context = LocalContext.current
     val fontSize = settings.textSize
     val body = remember(letter.id, highlightTerms) { highlightedTerms(letter.body, highlightTerms) }
+
+    // Mot en cours de lecture (le texte lu commence par la date, puis une ligne vide, puis le corps).
+    val spokenShift = if (letter.date.isNotBlank()) letter.date.length + 2 else 0
+    val reading = if (speaker.isFor(letter.id) && speaker.state == Speaker.State.SPEAKING) speaker.highlight else null
+    val bodyRange = reading?.let { (it.first - spokenShift) to (it.second - spokenShift) }
+        ?.takeIf { it.first >= 0 && it.second <= letter.body.length && it.second > it.first }
+    val shown = if (bodyRange == null) body else buildAnnotatedString {
+        append(body)
+        addStyle(
+            SpanStyle(background = Gold.copy(alpha = .55f), color = ForestDark, fontWeight = FontWeight.Bold),
+            bodyRange.first, bodyRange.second
+        )
+    }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val requester = remember { BringIntoViewRequester() }
+    val readingLine = layout?.let { l -> bodyRange?.let { r -> if (r.first < l.layoutInput.text.length) l.getLineForOffset(r.first) else null } }
+    // La page suit la lecture : la ligne lue reste visible.
+    LaunchedEffect(readingLine) {
+        val l = layout ?: return@LaunchedEffect
+        val line = readingLine ?: return@LaunchedEffect
+        requester.bringIntoView(Rect(0f, l.getLineTop(line) - 150f, l.size.width.toFloat(), l.getLineBottom(line) + 300f))
+    }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -126,6 +159,14 @@ fun LetterScreen(
                             }, color = Color.White
                         )
                     }
+                    if (st == Speaker.State.IDLE) {
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            "Je te lis la lettre",
+                            color = GoldDeep, fontSize = 16.sp,
+                            fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic
+                        )
+                    }
                     if (st != Speaker.State.IDLE) {
                         Spacer(Modifier.width(6.dp))
                         TextButton(onClick = { speaker.stop() }) {
@@ -144,8 +185,9 @@ fun LetterScreen(
             ) {
                 SelectionContainer {
                     Text(
-                        body,
-                        Modifier.padding(18.dp),
+                        shown,
+                        Modifier.padding(18.dp).bringIntoViewRequester(requester),
+                        onTextLayout = { layout = it },
                         color = Ink,
                         fontSize = fontSize.sp,
                         lineHeight = (fontSize * 1.55f).sp,

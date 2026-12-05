@@ -5,6 +5,9 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,13 +81,27 @@ fun WheelScreen(vm: AppViewModel) {
     ) {
         Text("La roue des 12 tribus", fontSize = 26.sp, color = Forest, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         Spacer(Modifier.height(6.dp))
-        Text("אין עוד מלבדו", color = GoldDeep, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
-        Text("Ein Od Milvado", color = GoldDeep, fontSize = 14.sp, fontStyle = FontStyle.Italic, letterSpacing = 1.sp)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "Il n'y a rien en dehors de Lui : c'est Lui qui dirige tout, même cette roue.",
-            color = Muted, textAlign = TextAlign.Center, fontSize = 14.sp
-        )
+        Spacer(Modifier.height(10.dp))
+        // La phrase essentielle, mise en valeur dans un cartouche émeraude et or.
+        Column(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(ForestBrush)
+                .border(BorderStroke(2.dp, GoldBrush), RoundedCornerShape(20.dp))
+                .padding(vertical = 18.dp, horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("אין עוד מלבדו", color = GoldBright, fontSize = 34.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+            Text("EIN OD MILVADO", color = GoldLight, fontSize = 13.sp, letterSpacing = 4.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.width(90.dp).height(1.5.dp).background(GoldBrush))
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "Il n'y a rien en dehors de Lui.\nC'est Lui qui dirige tout, même cette roue.",
+                color = Color.White, fontSize = 18.sp, fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, lineHeight = 26.sp
+            )
+        }
         Spacer(Modifier.height(18.dp))
 
         Box(Modifier.size(320.dp), contentAlignment = Alignment.Center) {

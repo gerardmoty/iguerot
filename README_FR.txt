@@ -1,5 +1,21 @@
-IGUEROT HAKODECH — version 2.4
+IGUEROT HAKODECH — version 2.11
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
+
+==================================================================
+NOUVEAUTÉS DE LA VERSION 2.11
+==================================================================
+
+- La voix Aurore vient maintenant du serveur Firebase de l'application
+  Rappelle-moi : https://europe-west1-rappellemoi-f238b.cloudfunctions.net/speak
+  (POST {"text": ...} → MP3). Aucune clé ni aucun compte dans l'application.
+- Lettres découpées en morceaux de 2 400 caractères au plus, coupés en fin de
+  phrase, joués l'un après l'autre (le suivant est préparé pendant la lecture).
+- Chaque morceau est gardé sur le téléphone : une lettre déjà écoutée n'est
+  jamais redemandée au serveur (économie de crédits, écoute hors ligne).
+- Serveur indisponible : lecture avec la voix française du téléphone.
+- Surlignage : la phrase en cours avec Aurore, le mot en cours avec la voix
+  du téléphone. « Je te lis la lettre » à côté du bouton.
+- Le dossier serveur-voix (Netlify) n'est plus utilisé par l'application.
 
 ==================================================================
 NOUVEAUTÉS DE LA VERSION 2.4

@@ -152,7 +152,7 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
 // ---------------------------------------------------------------- Réglages
 
 @Composable
-fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEditProfile: (String, String, Boolean) -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEditProfile: (String, String, Boolean) -> Unit, onBack: () -> Unit, voice: VoicePlayer? = null) {
     val context = LocalContext.current
     val askNotif = rememberNotificationPermission()
     var name by remember { mutableStateOf(settings.firstName) }
@@ -190,6 +190,17 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
                     "Voix française naturelle (Internet la première fois, puis gardée sur le téléphone). Désactivée : voix du téléphone.",
                     settings.useAurore
                 ) { settings.updateAurore(it) }
+                if (settings.voiceEnabled && voice != null) {
+                    OutlinedButton(
+                        onClick = { voice.runTest() },
+                        enabled = !voice.testing,
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, Gold)
+                    ) { Text(if (voice.testing) "Essai en cours…" else "Tester la voix Aurore", color = Forest) }
+                    voice.testResult?.let {
+                        Text(it, color = if (it.startsWith("✓")) Forest else Color(0xFF9E3D32), fontSize = 13.sp)
+                    }
+                }
                 Text("Taille du texte des lettres : ${settings.textSize.toInt()}", color = Ink, fontSize = 14.sp)
                 Slider(
                     value = settings.textSize, onValueChange = { settings.updateTextSize(it) },

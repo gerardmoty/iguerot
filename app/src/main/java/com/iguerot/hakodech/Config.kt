@@ -17,12 +17,12 @@ object Config {
      *  automatiquement dès qu'une adresse sera renseignée dans une future version. */
     const val INSCRIPTION_URL = "https://script.google.com/macros/s/AKfycbwmQh6Z0nnDWTwlrYFqO8x-ldkvcUk2CO1Dyw9kHsP_JEWPNyA94V22dhTlIzkErxurEw/exec"
 
-    /** Serveur vocal (voix Aurore d'ElevenLabs). La clé ElevenLabs n'est PAS ici :
-     *  elle reste sur le serveur Netlify (variable ELEVENLABS_API_KEY).
+    /** Serveur vocal Firebase de l'application Rappelle-moi (voix Aurore d'ElevenLabs).
+     *  POST {"text": "..."} → audio MP3. Les clés restent sur le serveur, rien ici.
      *  Vide = l'application utilise la voix du téléphone. */
-    const val VOIX_URL = "https://iguerot-aurore.netlify.app/voix"
-    /** Jeton qui identifie l'application auprès du serveur vocal (variable APP_TOKEN sur Netlify). */
-    const val VOIX_TOKEN = "ihk_HOFXxFcl3W18kmHbqNCOvqqYg2rDO7pU"
+    const val VOIX_URL = "https://europe-west1-rappellemoi-f238b.cloudfunctions.net/speak"
+    /** Taille maximale d'un morceau envoyé au serveur (limite du serveur : 2 500). */
+    const val VOIX_MAX_CARACTERES = 2400
 
     /** Lien de téléchargement de l'APK pour le bouton « Partager l'application »
      *  (ex. lien Google Drive partagé « Tous les utilisateurs disposant du lien »). */

@@ -4,7 +4,9 @@
  * La clé ElevenLabs reste ICI, côté serveur, dans la variable d'environnement
  * ELEVENLABS_API_KEY (réglée dans Netlify, jamais dans le code ni dans l'APK).
  *
- *   POST /voix            { text, previous_text?, next_text? }  → audio/mpeg
+ *   POST /voix            { text, previous_text?, next_text? }
+ *                         → JSON { audio_base64, starts_ms[] }  (starts_ms : début de chaque caractère
+ *                           du texte, pour surligner les mots pendant la lecture)
  *   GET  /voix/verifier   → vérifie la clé, la voix Aurore et les crédits restants
  *
  * Chaque passage produit est conservé (Netlify Blobs) : un texte déjà lu une fois
@@ -79,26 +81,32 @@ export default async (req: Request, context: Context) => {
   if (!text) return Response.json({ error: "texte_vide" }, { status: 400 })
   if (text.length > MAX_CHARS) return Response.json({ error: "texte_trop_long", max: MAX_CHARS }, { status: 413 })
 
-  const key = await sha256(JSON.stringify({ voiceId, model, settings, OUTPUT, text, previous, next }))
+  const key = await sha256(JSON.stringify({ v: "ts1", voiceId, model, settings, OUTPUT, text, previous, next }))
   const store = getStore("voix-aurore")
 
-  const cached = await store.get(key, { type: "stream" })
+  const cached = await store.get(key, { type: "text" })
   if (cached) {
-    return new Response(cached, { headers: { "content-type": "audio/mpeg", "x-cache": "hit" } })
+    return new Response(cached, { headers: { "content-type": "application/json", "x-cache": "hit" } })
   }
 
-  const r = await fetch(`${API}/text-to-speech/${voiceId}?output_format=${OUTPUT}`, {
+  const r = await fetch(`${API}/text-to-speech/${voiceId}/with-timestamps?output_format=${OUTPUT}`, {
     method: "POST",
-    headers: { "xi-api-key": apiKey, "content-type": "application/json", accept: "audio/mpeg" },
+    headers: { "xi-api-key": apiKey, "content-type": "application/json" },
     body: JSON.stringify({ text, model_id: model, voice_settings: settings, previous_text: previous, next_text: next }),
   })
   if (!r.ok) {
     const detail = (await r.text()).slice(0, 600)
     return Response.json({ error: "elevenlabs", statut: r.status, detail }, { status: 502 })
   }
-  const audio = await r.arrayBuffer()
-  context.waitUntil(store.set(key, audio, { metadata: { chars: text.length, cree: Date.now() } }))
-  return new Response(audio, { headers: { "content-type": "audio/mpeg", "x-cache": "miss" } })
+  const data: any = await r.json()
+  const a = data?.alignment
+  const starts: number[] = Array.isArray(a?.character_start_times_seconds)
+    ? a.character_start_times_seconds.map((x: number) => Math.round(x * 1000))
+    : []
+  const chars: string[] = Array.isArray(a?.characters) ? a.characters : []
+  const out = JSON.stringify({ audio_base64: data.audio_base64, starts_ms: starts, characters: chars.join("") })
+  context.waitUntil(store.set(key, out, { metadata: { chars: text.length, cree: Date.now() } }))
+  return new Response(out, { headers: { "content-type": "application/json", "x-cache": "miss" } })
 }
 
 export const config: Config = {

@@ -8,21 +8,25 @@ import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.iguerot.hakodech.core.TextChunks
 import java.util.Locale
 
 /**
  * Lecture à voix haute avec la voix française intégrée d'Android (gratuite, hors ligne).
- * Le texte lu est exactement celui de la lettre, découpé en passages pour la pause/reprise.
+ * Le texte lu est exactement celui de la lettre. [highlight] donne le mot en cours
+ * (plage [début, fin) dans le texte passé à [toggle]) pour le surligner.
  */
 class Speaker(context: Context) {
     enum class State { IDLE, SPEAKING, PAUSED }
 
     var state by mutableStateOf(State.IDLE); private set
     var error by mutableStateOf<String?>(null); private set
+    var highlight by mutableStateOf<Pair<Int, Int>?>(null); private set
 
     private val main = Handler(Looper.getMainLooper())
     private var ready = false
-    private var chunks: List<String> = emptyList()
+    private var text = ""
+    private var chunks: List<Pair<Int, Int>> = emptyList()
     private var index = 0
     private var currentKey: Long = -1
     private var pendingStart = false
@@ -55,21 +59,32 @@ class Speaker(context: Context) {
             }
             override fun onDone(utteranceId: String?) {
                 val i = utteranceId?.substringAfterLast('#')?.toIntOrNull() ?: return
-                main.post { if (i >= chunks.size - 1 && state == State.SPEAKING) { state = State.IDLE; index = 0 } }
+                main.post {
+                    if (i >= chunks.size - 1 && state == State.SPEAKING) { state = State.IDLE; index = 0; highlight = null }
+                }
+            }
+            // Android 8+ : position du mot en cours de lecture.
+            override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
+                val i = utteranceId?.substringAfterLast('#')?.toIntOrNull() ?: return
+                main.post {
+                    val c = chunks.getOrNull(i) ?: return@post
+                    if (state == State.SPEAKING) highlight = (c.first + start) to (c.first + end)
+                }
             }
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) { main.post { state = State.IDLE } }
+            override fun onError(utteranceId: String?) { main.post { state = State.IDLE; highlight = null } }
         })
     }
 
     fun isFor(key: Long) = currentKey == key
 
     /** Lecture / pause / reprise pour le texte identifié par [key]. */
-    fun toggle(key: Long, text: String) {
-        if (currentKey != key) {
+    fun toggle(key: Long, newText: String) {
+        if (currentKey != key || text != newText) {
             stop()
             currentKey = key
-            chunks = split(text)
+            text = newText
+            chunks = TextChunks.ranges(newText, minOf(TextToSpeech.getMaxSpeechInputLength() - 100, 1500))
             index = 0
         }
         when (state) {
@@ -85,6 +100,7 @@ class Speaker(context: Context) {
         tts.stop()
         state = State.IDLE
         index = 0
+        highlight = null
         pendingStart = false
     }
 
@@ -94,24 +110,9 @@ class Speaker(context: Context) {
         if (chunks.isEmpty()) { state = State.IDLE; return }
         tts.stop()
         for (i in start until chunks.size) {
-            tts.speak(chunks[i], TextToSpeech.QUEUE_ADD, null, "lettre#$i")
+            val (a, b) = chunks[i]
+            // Même longueur que l'original (\n → espace) : les positions des mots restent exactes.
+            tts.speak(text.substring(a, b).replace('\n', ' '), TextToSpeech.QUEUE_ADD, null, "lettre#$i")
         }
-    }
-
-    private fun split(text: String): List<String> {
-        val max = minOf(TextToSpeech.getMaxSpeechInputLength() - 100, 1500)
-        val out = ArrayList<String>()
-        for (para in text.split(Regex("\n\\s*\n"))) {
-            var p = para.replace('\n', ' ').trim()
-            while (p.length > max) {
-                var cut = p.lastIndexOf(". ", max)
-                if (cut < max / 3) cut = p.lastIndexOf(' ', max)
-                if (cut <= 0) cut = max
-                out.add(p.substring(0, cut + 1).trim())
-                p = p.substring(cut + 1).trim()
-            }
-            if (p.isNotEmpty()) out.add(p)
-        }
-        return out
     }
 }

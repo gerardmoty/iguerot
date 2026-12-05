@@ -1,3 +1,6 @@
+NB : depuis la version 2.11, l'application utilise le serveur Firebase de Rappelle-moi.
+Ce dossier n'est plus utilisé ; il est gardé pour mémoire.
+
 SERVEUR VOCAL — VOIX AURORE (ElevenLabs)
 
 Rôle : garder la clé ElevenLabs en sécurité et fabriquer l'audio des lettres.
