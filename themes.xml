@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Iguerot" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:statusBarColor">@color/forest</item>
+    </style>
+    <color name="forest">#263F35</color>
+    <color name="cream">#F7F2E8</color>
+</resources>
