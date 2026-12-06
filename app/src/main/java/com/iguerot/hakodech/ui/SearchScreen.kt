@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -90,8 +89,8 @@ fun SearchScreen(vm: AppViewModel) {
             }
         }
         item {
-            Text("Retrouver une lettre", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif)
-            Text("Par thème, mot-clé ou numéro de lettre.", color = Muted)
+            Text("Retrouver une lettre", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("Par thème, mot-clé ou numéro de lettre.", color = HomeMuted, fontSize = 17.sp)
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = vm.queryText,
@@ -105,12 +104,12 @@ fun SearchScreen(vm: AppViewModel) {
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(32.dp),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); vm.submitSearch() }),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Gold, unfocusedBorderColor = CardBorder,
-                    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
+                    focusedBorderColor = Gold, unfocusedBorderColor = Gold,
+                    focusedContainerColor = Color(0xFFEFE6FB), unfocusedContainerColor = Color(0xFFEFE6FB)
                 )
             )
         }
@@ -121,14 +120,14 @@ fun SearchScreen(vm: AppViewModel) {
                     FilterChip(
                         selected = selected,
                         onClick = { focus.clearFocus(); vm.onThemeClick(t) },
-                        label = { Text(t.label) },
+                        label = { Text(t.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color.White, labelColor = Forest,
-                            selectedContainerColor = Forest, selectedLabelColor = GoldBright
+                            containerColor = HomeCard, labelColor = Color.White,
+                            selectedContainerColor = Gold, selectedLabelColor = ForestDark
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true, selected = selected,
-                            borderColor = CardBorder, selectedBorderColor = Forest
+                            borderColor = Gold, selectedBorderColor = Gold
                         )
                     )
                 }
@@ -148,22 +147,22 @@ fun SearchScreen(vm: AppViewModel) {
                     vm.resultTotal == 1 -> "1 lettre trouvée"
                     else -> "${fmt(vm.resultTotal)} lettres trouvées"
                 }
-                if (head.isNotEmpty()) Text(head, color = Forest, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                if (head.isNotEmpty()) Text(head, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 q.theme?.let { th ->
                     Text(
                         "Recherche élargie (« ${th.label} ») : " + th.terms.joinToString(", ") { it.removeSuffix("*") },
-                        color = Muted, fontSize = 12.sp
+                        color = HomeMuted, fontSize = 12.sp
                     )
                 }
                 if (vm.resultTotal > vm.results.size && q.number == null) {
-                    Text("Affichage des ${vm.results.size} premières, par ordre de numéro.", color = Muted, fontSize = 12.sp)
+                    Text("Affichage des ${vm.results.size} premières, par ordre de numéro.", color = HomeMuted, fontSize = 12.sp)
                 }
-                vm.searchMessage?.let { Text(it, color = Color(0xFF9E3D32)) }
+                vm.searchMessage?.let { Text(it, color = Color(0xFFFFB4A8)) }
                 if (q.number == null && vm.localLetters < LetterRepository.ANNOUNCED_LETTERS && vm.resultTotal == 0) {
                     Text(
                         "La recherche par mot-clé porte sur les lettres enregistrées sur le téléphone. " +
                             "Télécharge la collection ci-dessus pour chercher dans toutes les lettres.",
-                        color = Muted, fontSize = 13.sp
+                        color = HomeMuted, fontSize = 13.sp
                     )
                 }
             }
@@ -180,22 +179,22 @@ private fun CorpusCard(vm: AppViewModel) {
     val totalPages = if (s.totalPages > 0) s.totalPages else LetterRepository.TOTAL_PAGES_FALLBACK
     val complete = vm.localPages >= totalPages && !s.running
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, CardBorder)
+        colors = CardDefaults.cardColors(containerColor = HomeCard),
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(1.5.dp, Gold)
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.CloudDownload, null, tint = Gold, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         "${fmt(vm.localLetters)} lettres sur le téléphone",
-                        color = Forest, fontWeight = FontWeight.SemiBold
+                        color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "${fmt(vm.localPages)} / ${fmt(totalPages)} pages · ${fmt(LetterRepository.ANNOUNCED_LETTERS)} lettres dans la collection",
-                        color = Muted, fontSize = 12.sp
+                        "${fmt(vm.localPages)} / ${fmt(totalPages)} pages de koulam.app · ${fmt(LetterRepository.ANNOUNCED_LETTERS)} lettres annoncées",
+                        color = HomeMuted, fontSize = 14.sp
                     )
                 }
             }
@@ -207,25 +206,25 @@ private fun CorpusCard(vm: AppViewModel) {
                     color = Gold, trackColor = GoldLight
                 )
                 Spacer(Modifier.height(6.dp))
-                Text("Téléchargement page ${s.donePages} / ${s.totalPages}… (l'application doit rester ouverte)", color = Muted, fontSize = 12.sp)
-                OutlinedButton(onClick = vm::stopSync, modifier = Modifier.fillMaxWidth()) { Text("Mettre en pause") }
+                Text("Téléchargement page ${s.donePages} / ${s.totalPages}… (l'application doit rester ouverte)", color = HomeMuted, fontSize = 14.sp)
+                OutlinedButton(onClick = vm::stopSync, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("Mettre en pause") }
             } else if (!complete) {
                 Spacer(Modifier.height(10.dp))
                 Button(
                     onClick = vm::startSync,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = ForestDark)
                 ) {
                     Text(if (vm.localPages == 0) "Télécharger toute la collection" else "Reprendre le téléchargement")
                 }
                 Text(
                     "Une seule fois (quelques minutes, Wi-Fi conseillé). Ensuite la recherche fonctionne hors ligne.",
-                    color = Muted, fontSize = 12.sp
+                    color = HomeMuted, fontSize = 14.sp
                 )
             }
             s.error?.let {
                 Spacer(Modifier.height(6.dp))
-                Text(it, color = Color(0xFF9E3D32), fontSize = 13.sp)
+                Text(it, color = Color(0xFFFFB4A8), fontSize = 13.sp)
             }
         }
     }
@@ -238,11 +237,11 @@ fun LetterCard(letter: Letter, terms: List<String>, subtitle: String? = null, on
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, CardBorder)
+        border = BorderStroke(1.dp, Color(0xFFEDE3CC))
     ) {
         Column(Modifier.padding(15.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(letter.title, color = Forest, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
+                Text(letter.title, color = Forest, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (subtitle != null) Text(subtitle, color = Muted, fontSize = 11.sp)
             }
             Text(

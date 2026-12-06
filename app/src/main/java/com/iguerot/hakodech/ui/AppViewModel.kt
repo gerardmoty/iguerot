@@ -31,7 +31,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val repo = LetterRepository(app)
     val settings = Settings(app)
-    val speaker = VoicePlayer(app, settings)
+    val speaker = Speaker(app)
 
     var showSettings by mutableStateOf(false)
     var newLetters by mutableIntStateOf(settings.newLettersBanner); private set
@@ -139,7 +139,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (q.number != null) {
                 val l = repo.letterByNumber(q.number)
                 results = listOfNotNull(l); resultTotal = results.size
-                if (l == null) searchMessage = "La lettre n°${q.number} n'a pas été trouvée dans la collection."
+                if (l == null) searchMessage = "La lettre n°${q.number} n'a pas été trouvée dans la collection Koulam."
                 refreshStats()
             } else {
                 val (rows, total) = repo.search(q.match!!)

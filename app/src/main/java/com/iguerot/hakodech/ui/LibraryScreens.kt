@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,7 +43,7 @@ fun FavoritesScreen(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Text("Mes lettres favorites", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif)
+            Text("Mes lettres favorites", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Forest)
             if (vm.favorites.isNotEmpty()) Text("${vm.favorites.size} lettre(s)", color = Muted)
         }
         if (vm.favorites.isEmpty()) item {
@@ -65,7 +64,7 @@ fun HistoryScreen(vm: AppViewModel) {
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Lettres consultées", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
+                Text("Lettres consultées", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Forest, modifier = Modifier.weight(1f))
                 if (vm.history.isNotEmpty()) TextButton(onClick = { confirm = true }) { Text("Effacer", color = GoldDeep) }
             }
         }

@@ -3,9 +3,6 @@ package com.iguerot.hakodech.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -61,15 +58,16 @@ fun IguerotApp(vm: AppViewModel) {
 
     LaunchedEffect(vm.tab) { if (vm.tab >= 2) vm.loadLists() }
 
+    val homeShown = open == null && !settingsOpen && !ohel && vm.tab == 0
+
     Scaffold(
         containerColor = Cream,
         topBar = {
-          Column(Modifier.background(ForestBrush)) {
             CenterAlignedTopAppBar(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("אגרות קודש", color = GoldBright, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
-                        Text("IGUEROT HAKODECH", color = GoldLight, fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 4.sp)
+                        Text("אגרות קודש", color = Gold, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        Text("IGUEROT HAKODECH", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
                     }
                 },
                 navigationIcon = {
@@ -80,33 +78,27 @@ fun IguerotApp(vm: AppViewModel) {
                 actions = {
                     Text("בס״ד", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 14.dp))
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Forest)
             )
-            Box(Modifier.fillMaxWidth().height(2.dp).background(GoldBrush))
-          }
         },
         bottomBar = {
-          Column {
-            Box(Modifier.fillMaxWidth().height(1.5.dp).background(GoldBrush))
             NavigationBar(containerColor = ForestDark) {
                 TABS.forEachIndexed { i, t ->
                     NavigationBarItem(
                         selected = vm.tab == i && open == null && !ohel && !settingsOpen,
                         onClick = { if (open != null) vm.closeLetter(); vm.showOhel = false; vm.showSettings = false; vm.tab = i },
                         icon = { Icon(t.icon, contentDescription = t.label) },
-                        label = { Text(t.label, fontSize = 11.sp) },
+                        label = { Text(t.label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = GoldBright, selectedTextColor = GoldBright,
-                            indicatorColor = Emerald, unselectedIconColor = GoldLight.copy(alpha = .55f),
-                            unselectedTextColor = GoldLight.copy(alpha = .55f)
+                            selectedIconColor = Gold, selectedTextColor = Gold,
+                            indicatorColor = Color(0x40C5A568), unselectedIconColor = HomeMuted, unselectedTextColor = HomeMuted
                         )
                     )
                 }
             }
-          }
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).then(if (homeShown) Modifier.background(HomeBrush) else Modifier)) {
             if (open != null) {
                 LetterScreen(
                     letter = open,
@@ -122,8 +114,7 @@ fun IguerotApp(vm: AppViewModel) {
                     settings = vm.settings,
                     onAlertsChanged = { vm.setAlerts(it) },
                     onEditProfile = { n, e, c -> vm.register(n, e, c) },
-                    onBack = { vm.showSettings = false },
-                    voice = vm.speaker
+                    onBack = { vm.showSettings = false }
                 )
             } else if (ohel) {
                 OhelScreen(onBack = { vm.showOhel = false })

@@ -11,25 +11,18 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import com.iguerot.hakodech.core.Highlighter
 
-// Palette « émeraude et or »
-val Forest = Color(0xFF0F3B2E)       // émeraude profond
-val ForestDark = Color(0xFF08261D)
-val Emerald = Color(0xFF1F5C47)
-val EmeraldLight = Color(0xFF2E7D62)
-val Gold = Color(0xFFCFA54A)         // or antique
-val GoldLight = Color(0xFFF3E3B5)
-val GoldBright = Color(0xFFF5DC8E)
-val GoldDeep = Color(0xFF8C6A1F)
-val Cream = Color(0xFFFBF7EE)        // parchemin
-val Ink = Color(0xFF1E2B25)
-val Muted = Color(0xFF66706A)
-val Highlight = Color(0x66CFA54A)
-val CardBorder = Color(0x59CFA54A)
-
-/** Dégradé or (reflets) pour anneaux, filets et boutons. */
-val GoldBrush = Brush.linearGradient(listOf(Color(0xFFA97C1F), GoldBright, Color(0xFFC9982F), GoldBright, Color(0xFFA97C1F)))
-/** Dégradé émeraude pour les bandeaux. */
-val ForestBrush = Brush.verticalGradient(listOf(Color(0xFF14483A), ForestDark))
+val Forest = Color(0xFF3F1782)
+val ForestDark = Color(0xFF2A0C5E)
+val Gold = Color(0xFFC5A568)
+val GoldLight = Color(0xFFE9DDBF)
+val GoldDeep = Color(0xFF8A6D3B)
+val Cream = Color(0xFFF7F3FC)
+val Ink = Color(0xFF241638)
+val Muted = Color(0xFF6E6380)
+val Highlight = Color(0x66C5A568)
+val HomeMuted = Color(0xFFE2D7F5)
+val HomeCard = Color(0x992A0C5E)
+val HomeBrush = Brush.verticalGradient(listOf(Forest, Color(0xFF5224A8), Color(0xFF3A1480), ForestDark))
 
 @Composable
 fun IguerotTheme(content: @Composable () -> Unit) {
@@ -40,8 +33,8 @@ fun IguerotTheme(content: @Composable () -> Unit) {
             secondaryContainer = GoldLight, onSecondaryContainer = Forest,
             background = Cream, onBackground = Ink,
             surface = Color.White, onSurface = Ink,
-            surfaceVariant = Color(0xFFF1EADB), onSurfaceVariant = Muted,
-            outline = CardBorder,
+            surfaceVariant = Color(0xFFEFE8FA), onSurfaceVariant = Muted,
+            outline = Color(0xFFD8CBAE),
         ),
         content = content
     )

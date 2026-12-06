@@ -3,7 +3,6 @@ package com.iguerot.hakodech.ui
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,19 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.buildAnnotatedString
 import com.iguerot.hakodech.data.Letter
 import com.iguerot.hakodech.data.Settings
 import androidx.compose.material3.Button
@@ -65,7 +54,6 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LetterScreen(
     letter: Letter,
@@ -74,34 +62,12 @@ fun LetterScreen(
     onToggleFavorite: () -> Unit,
     onBack: () -> Unit,
     settings: Settings,
-    speaker: VoicePlayer,
+    speaker: Speaker,
 ) {
     val uri = LocalUriHandler.current
     val context = LocalContext.current
     val fontSize = settings.textSize
     val body = remember(letter.id, highlightTerms) { highlightedTerms(letter.body, highlightTerms) }
-
-    // Mot en cours de lecture (le texte lu commence par la date, puis une ligne vide, puis le corps).
-    val spokenShift = if (letter.date.isNotBlank()) letter.date.length + 2 else 0
-    val reading = if (speaker.isFor(letter.id) && speaker.state == Speaker.State.SPEAKING) speaker.highlight else null
-    val bodyRange = reading?.let { (it.first - spokenShift) to (it.second - spokenShift) }
-        ?.takeIf { it.first >= 0 && it.second <= letter.body.length && it.second > it.first }
-    val shown = if (bodyRange == null) body else buildAnnotatedString {
-        append(body)
-        addStyle(
-            SpanStyle(background = Gold.copy(alpha = .55f), color = ForestDark, fontWeight = FontWeight.Bold),
-            bodyRange.first, bodyRange.second
-        )
-    }
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val requester = remember { BringIntoViewRequester() }
-    val readingLine = layout?.let { l -> bodyRange?.let { r -> if (r.first < l.layoutInput.text.length) l.getLineForOffset(r.first) else null } }
-    // La page suit la lecture : la ligne lue reste visible.
-    LaunchedEffect(readingLine) {
-        val l = layout ?: return@LaunchedEffect
-        val line = readingLine ?: return@LaunchedEffect
-        requester.bringIntoView(Rect(0f, l.getLineTop(line) - 150f, l.size.width.toFloat(), l.getLineBottom(line) + 300f))
-    }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -124,7 +90,7 @@ fun LetterScreen(
                 )
             }
         }
-        HorizontalDivider(color = CardBorder)
+        HorizontalDivider(color = Color(0xFFEDE3CC))
 
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
@@ -153,18 +119,10 @@ fun LetterScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             when (st) {
-                                Speaker.State.SPEAKING -> if (speaker.loading && mine) "Préparation…" else "Pause"
+                                Speaker.State.SPEAKING -> "Pause"
                                 Speaker.State.PAUSED -> "Reprendre"
                                 Speaker.State.IDLE -> "Écouter la lettre"
                             }, color = Color.White
-                        )
-                    }
-                    if (st == Speaker.State.IDLE) {
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            "Je te lis la lettre",
-                            color = GoldDeep, fontSize = 16.sp,
-                            fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic
                         )
                     }
                     if (st != Speaker.State.IDLE) {
@@ -174,20 +132,18 @@ fun LetterScreen(
                         }
                     }
                 }
-                if (mine && speaker.loading) Text("Préparation de la voix Aurore…", color = Muted, fontSize = 12.sp)
-                if (mine) speaker.error?.let { Text(it, color = Color(0xFF9E3D32), fontSize = 12.sp) }
+                speaker.error?.let { Text(it, color = Color(0xFF9E3D32), fontSize = 12.sp) }
             }
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, CardBorder)
+                border = BorderStroke(1.dp, Color(0xFFEDE3CC))
             ) {
                 SelectionContainer {
                     Text(
-                        shown,
-                        Modifier.padding(18.dp).bringIntoViewRequester(requester),
-                        onTextLayout = { layout = it },
+                        body,
+                        Modifier.padding(18.dp),
                         color = Ink,
                         fontSize = fontSize.sp,
                         lineHeight = (fontSize * 1.55f).sp,
@@ -198,17 +154,27 @@ fun LetterScreen(
 
             // Référence et source
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.5.dp, GoldBrush)
+                colors = CardDefaults.cardColors(containerColor = Forest),
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Column(Modifier.fillMaxWidth().background(ForestBrush).padding(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
                     Text("RÉFÉRENCE", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(letter.reference, color = Color.White)
                     Spacer(Modifier.height(8.dp))
-                    Spacer(Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Source : traduction française publiée par Koulam", color = GoldLight, fontSize = 13.sp)
+                    Text(letter.sourceUrl, color = GoldLight, fontSize = 13.sp)
+                    val fetched = remember(letter.fetchedAt) {
+                        DateFormat.getDateInstance(DateFormat.LONG, Locale.FRANCE).format(Date(letter.fetchedAt))
+                    }
+                    Text("Texte repris tel quel de la source, le $fetched.", color = GoldLight.copy(alpha = .8f), fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Row {
+                        TextButton(onClick = { uri.openUri(letter.sourceUrl) }) {
+                            Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = Gold)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Vérifier sur koulam.app", color = Gold)
+                        }
                         TextButton(onClick = {
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -221,12 +187,6 @@ fun LetterScreen(
                             Text("Partager", color = Gold)
                         }
                     }
-                    // Mention discrète de la source de la traduction
-                    Text(
-                        "Traduction : koulam.app",
-                        color = GoldLight.copy(alpha = .55f), fontSize = 11.sp,
-                        modifier = Modifier.clickable { uri.openUri(letter.sourceUrl) }.padding(top = 2.dp)
-                    )
                 }
             }
             Spacer(Modifier.height(24.dp))

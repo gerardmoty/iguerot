@@ -49,8 +49,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
-import androidx.compose.foundation.border
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -77,12 +75,15 @@ const val OHEL_INFO_URL = "https://www.ohelchabad.org/templates/articlecco_cdo/a
  * app/src/main/res/drawable-nodpi/, elle est utilisée ; sinon, l'illustration du Ohel fournie.
  */
 @Composable
-fun OhelImage(modifier: Modifier = Modifier, alignment: Alignment = Alignment.Center) {
+fun OhelImage(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val photoId = remember {
+        context.resources.getIdentifier("photo_ohel", "drawable", context.packageName)
+    }
     Image(
-        painter = painterResource(R.drawable.photo_ohel),
-        contentDescription = "Le Rabbi au Ohel",
+        painter = painterResource(if (photoId != 0) photoId else R.drawable.ohel_illustration),
+        contentDescription = "Le Ohel",
         contentScale = ContentScale.Crop,
-        alignment = alignment,
         modifier = modifier
     )
 }
@@ -92,21 +93,18 @@ fun OhelImage(modifier: Modifier = Modifier, alignment: Alignment = Alignment.Ce
 fun OhelButton(onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.5.dp, GoldBrush)
+        colors = CardDefaults.cardColors(containerColor = HomeCard),
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(2.dp, Gold)
     ) {
-        Row(Modifier.background(ForestBrush).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            OhelImage(
-                Modifier.size(72.dp).clip(RoundedCornerShape(14.dp)).border(BorderStroke(1.5.dp, GoldBrush), RoundedCornerShape(14.dp)),
-                alignment = BiasAlignment(-0.3f, -0.5f)
-            )
+        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OhelImage(Modifier.size(92.dp).clip(RoundedCornerShape(22.dp)))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Demande de bénédiction", color = GoldBright, fontWeight = FontWeight.Bold, fontSize = 17.sp, fontFamily = FontFamily.Serif)
-                Text("Envoyer une lettre au Ohel du Rabbi", color = GoldLight, fontSize = 13.sp)
+                Text("Demande de bénédiction", color = GoldLight, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text("Envoyer une lettre au Ohel du Rabbi", color = Color.White, fontSize = 14.sp)
             }
-            Icon(Icons.Default.Email, null, tint = Gold)
+            Icon(Icons.Default.Email, null, tint = Gold, modifier = Modifier.padding(end = 8.dp).size(34.dp))
         }
     }
 }
@@ -170,7 +168,7 @@ fun OhelScreen(onBack: () -> Unit) {
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = Gold, unfocusedBorderColor = CardBorder,
+        focusedBorderColor = Gold, unfocusedBorderColor = Color(0xFFD8CBAE),
         focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
     )
 
@@ -182,17 +180,14 @@ fun OhelScreen(onBack: () -> Unit) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Forest) }
             Text("Lettre au Ohel", color = Forest, fontWeight = FontWeight.SemiBold)
         }
-        HorizontalDivider(color = CardBorder)
+        HorizontalDivider(color = Color(0xFFEDE3CC))
 
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(18.dp))
-                    .border(BorderStroke(2.dp, GoldBrush), RoundedCornerShape(18.dp))
-            ) {
-                OhelImage(Modifier.fillMaxSize(), alignment = BiasAlignment(0f, -0.4f))
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(18.dp))) {
+                OhelImage(Modifier.fillMaxSize())
             }
             Text(
                 "Demande de bénédiction",
@@ -277,7 +272,7 @@ fun OhelScreen(onBack: () -> Unit) {
                 color = Muted, fontSize = 12.sp
             )
 
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, CardBorder)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Color(0xFFEDE3CC))) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Autres moyens d'envoi", color = Forest, fontWeight = FontWeight.SemiBold)
                     Text("Fax : +1 (718) 723-4444", color = Ink, fontSize = 13.sp)

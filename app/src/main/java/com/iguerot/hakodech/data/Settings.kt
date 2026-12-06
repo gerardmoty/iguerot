@@ -16,7 +16,6 @@ class Settings(context: Context) {
     var newsConsent by mutableStateOf(p.getBoolean("news_consent", false)); private set
 
     var voiceEnabled by mutableStateOf(p.getBoolean("voice", true)); private set
-    var useAurore by mutableStateOf(p.getBoolean("aurore", true)); private set
     var textSize by mutableFloatStateOf(p.getFloat("text_size", 17f)); private set
     var alertsEnabled by mutableStateOf(p.getBoolean("alerts", true)); private set
 
@@ -43,7 +42,6 @@ class Settings(context: Context) {
 
     fun markRegistrationSent() { p.edit().putBoolean("registration_pending", false).apply() }
 
-    fun updateAurore(v: Boolean) { useAurore = v; p.edit().putBoolean("aurore", v).apply() }
     fun updateVoice(v: Boolean) { voiceEnabled = v; p.edit().putBoolean("voice", v).apply() }
     fun updateTextSize(v: Float) { textSize = v.coerceIn(13f, 28f); p.edit().putFloat("text_size", textSize).apply() }
     fun updateAlerts(v: Boolean) { alertsEnabled = v; p.edit().putBoolean("alerts", v).apply() }
