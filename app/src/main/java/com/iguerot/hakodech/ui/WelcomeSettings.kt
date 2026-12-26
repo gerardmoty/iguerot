@@ -65,7 +65,7 @@ import com.iguerot.hakodech.data.Settings
 
 @Composable
 private fun goldFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = Gold, unfocusedBorderColor = Color(0xFFD8CBAE),
+    focusedBorderColor = Gold, unfocusedBorderColor = CardBorder,
     focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
 )
 
@@ -88,7 +88,7 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
     val emailOk = Settings.isValidEmail(email)
     val ok = name.isNotBlank() && emailOk
 
-    Box(Modifier.fillMaxSize().background(Forest).safeDrawingPadding()) {
+    Box(Modifier.fillMaxSize().background(ForestBrush).safeDrawingPadding()) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -96,7 +96,8 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
         ) {
             Text("בס״ד", color = Gold, fontSize = 14.sp, modifier = Modifier.align(Alignment.End))
             Spacer(Modifier.height(10.dp))
-            Text("אגרות קודש", color = Gold, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text("אגרות קודש", color = GoldBright, fontSize = 38.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+            Box(Modifier.width(120.dp).height(2.dp).background(GoldBrush))
             Text("IGUEROT HAKODECH", color = Color.White, fontSize = 15.sp, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold)
             Text(
                 "Les lettres du Rabbi de Loubavitch en français",
@@ -105,7 +106,7 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
             Spacer(Modifier.height(6.dp))
             Card(colors = CardDefaults.cardColors(containerColor = Cream), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Bienvenue", color = Forest, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Bienvenue", color = Forest, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
                     Text("Pour entrer dans l'application, indique ton prénom et ton adresse e-mail.", color = Muted, fontSize = 14.sp)
                     OutlinedTextField(
                         name, { name = it }, Modifier.fillMaxWidth(),
@@ -132,8 +133,10 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
                             if (ok) { askNotif(); onDone(name, email, consent) }
                         },
                         modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = Gold)
-                    ) { Text("Entrer", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+                        colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = GoldBright),
+                        border = BorderStroke(1.5.dp, GoldBrush),
+                        shape = RoundedCornerShape(26.dp)
+                    ) { Text("Entrer", fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif) }
                     Text(
                         "Ton prénom et ton e-mail sont transmis à l'éditeur de l'application, uniquement pour " +
                             "te tenir informé(e) si tu as coché la case. Ils ne sont ni vendus ni partagés. " +
@@ -149,7 +152,7 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
 // ---------------------------------------------------------------- Réglages
 
 @Composable
-fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEditProfile: (String, String, Boolean) -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEditProfile: (String, String, Boolean) -> Unit, onBack: () -> Unit, voice: VoicePlayer? = null) {
     val context = LocalContext.current
     val askNotif = rememberNotificationPermission()
     var name by remember { mutableStateOf(settings.firstName) }
@@ -172,15 +175,31 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Forest) }
             Text("Réglages", color = Forest, fontWeight = FontWeight.SemiBold)
         }
-        HorizontalDivider(color = Color(0xFFEDE3CC))
+        HorizontalDivider(color = CardBorder)
 
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SettingsCard("Lecture") {
-                SwitchRow("Bouton « Écouter la lettre »", "Lecture à voix haute avec la voix française du téléphone.", settings.voiceEnabled) {
+                SwitchRow("Bouton « Écouter la lettre »", "Lecture des lettres à voix haute.", settings.voiceEnabled) {
                     settings.updateVoice(it)
+                }
+                if (settings.voiceEnabled) SwitchRow(
+                    "Voix Aurore",
+                    "Voix française naturelle (Internet la première fois, puis gardée sur le téléphone). Désactivée : voix du téléphone.",
+                    settings.useAurore
+                ) { settings.updateAurore(it) }
+                if (settings.voiceEnabled && voice != null) {
+                    OutlinedButton(
+                        onClick = { voice.runTest() },
+                        enabled = !voice.testing,
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, Gold)
+                    ) { Text(if (voice.testing) "Essai en cours…" else "Tester la voix Aurore", color = Forest) }
+                    voice.testResult?.let {
+                        Text(it, color = if (it.startsWith("✓")) Forest else Color(0xFF9E3D32), fontSize = 13.sp)
+                    }
                 }
                 Text("Taille du texte des lettres : ${settings.textSize.toInt()}", color = Ink, fontSize = 14.sp)
                 Slider(
@@ -239,13 +258,25 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
                 }
             }
 
+            SettingsCard("Partager") {
+                Button(
+                    onClick = {
+                        val msg = "Découvre l'application Iguerot Hakodech : les lettres du Rabbi en français, " +
+                            "la roue des 12 tribus et la demande de bénédiction au Ohel." +
+                            (if (Config.PARTAGE_URL.isNotBlank()) "\n\nTéléchargement : ${Config.PARTAGE_URL}" else "")
+                        val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, msg) }
+                        context.startActivity(Intent.createChooser(send, "Partager l'application"))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = GoldBright)
+                ) { Text("Partager l'application") }
+                if (Config.PARTAGE_URL.isBlank()) Text("Le lien de téléchargement sera ajouté prochainement.", color = Muted, fontSize = 12.sp)
+            }
+
             SettingsCard("À propos") {
                 Text("Iguerot Hakodech — version ${BuildConfig.VERSION_NAME}", color = Ink, fontSize = 14.sp)
-                Text(
-                    "Traductions françaises des lettres du Rabbi publiées par Koulam (koulam.app). " +
-                        "Les textes sont repris tels quels, avec leur référence et un lien vers la source.",
-                    color = Muted, fontSize = 13.sp
-                )
+                Text("Les lettres du Rabbi de Loubavitch en français.", color = Muted, fontSize = 13.sp)
+                Text("Traductions : koulam.app", color = Muted.copy(alpha = .7f), fontSize = 11.sp)
             }
             Spacer(Modifier.height(20.dp))
         }
@@ -257,7 +288,7 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Color(0xFFEDE3CC))
+        border = BorderStroke(1.dp, CardBorder)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title.uppercase(), color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)

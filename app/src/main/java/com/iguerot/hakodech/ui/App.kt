@@ -3,6 +3,11 @@ package com.iguerot.hakodech.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -58,16 +63,22 @@ fun IguerotApp(vm: AppViewModel) {
 
     LaunchedEffect(vm.tab) { if (vm.tab >= 2) vm.loadLists() }
 
-    val homeShown = open == null && !settingsOpen && !ohel && vm.tab == 0
-
     Scaffold(
         containerColor = Cream,
         topBar = {
+          Column(Modifier.background(Navy)) {
             CenterAlignedTopAppBar(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("אגרות קודש", color = Gold, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        Text("IGUEROT HAKODECH", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
+                        Text("אגרות קודש", color = GoldBright, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.width(34.dp).height(1.dp).background(Gold.copy(alpha = .8f)))
+                            Text(
+                                "  IGUEROT HAKODECH  ", color = GoldLight, fontSize = 12.sp,
+                                fontFamily = FontFamily.Serif, letterSpacing = 4.sp
+                            )
+                            Box(Modifier.width(34.dp).height(1.dp).background(Gold.copy(alpha = .8f)))
+                        }
                     }
                 },
                 navigationIcon = {
@@ -78,27 +89,31 @@ fun IguerotApp(vm: AppViewModel) {
                 actions = {
                     Text("בס״ד", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 14.dp))
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Forest)
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
             )
+          }
         },
         bottomBar = {
-            NavigationBar(containerColor = ForestDark) {
+          Column {
+            NavigationBar(containerColor = Navy) {
                 TABS.forEachIndexed { i, t ->
                     NavigationBarItem(
                         selected = vm.tab == i && open == null && !ohel && !settingsOpen,
                         onClick = { if (open != null) vm.closeLetter(); vm.showOhel = false; vm.showSettings = false; vm.tab = i },
                         icon = { Icon(t.icon, contentDescription = t.label) },
-                        label = { Text(t.label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) },
+                        label = { Text(t.label, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Gold, selectedTextColor = Gold,
-                            indicatorColor = Color(0x40C5A568), unselectedIconColor = HomeMuted, unselectedTextColor = HomeMuted
+                            selectedIconColor = GoldBright, selectedTextColor = GoldBright,
+                            indicatorColor = Forest, unselectedIconColor = Gold,
+                            unselectedTextColor = GoldLight
                         )
                     )
                 }
             }
+          }
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).then(if (homeShown) Modifier.background(HomeBrush) else Modifier)) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
             if (open != null) {
                 LetterScreen(
                     letter = open,
@@ -114,7 +129,8 @@ fun IguerotApp(vm: AppViewModel) {
                     settings = vm.settings,
                     onAlertsChanged = { vm.setAlerts(it) },
                     onEditProfile = { n, e, c -> vm.register(n, e, c) },
-                    onBack = { vm.showSettings = false }
+                    onBack = { vm.showSettings = false },
+                    voice = vm.speaker
                 )
             } else if (ohel) {
                 OhelScreen(onBack = { vm.showOhel = false })
