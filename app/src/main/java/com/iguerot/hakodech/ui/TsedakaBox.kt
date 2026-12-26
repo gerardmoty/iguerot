@@ -1,0 +1,198 @@
+package com.iguerot.hakodech.ui
+
+import android.media.MediaPlayer
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.iguerot.hakodech.Config
+import com.iguerot.hakodech.R
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * Boîte de tsedaka en relief : on la touche, une pièce d'or tombe dans la fente
+ * avec le bruit de la pièce, puis la page de dons du Ohel s'ouvre dans le navigateur.
+ */
+@Composable
+fun TsedakaBox(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val uri = LocalUriHandler.current
+    val scope = rememberCoroutineScope()
+    val coinY = remember { Animatable(0f) }      // 0 = au-dessus, 1 = dans la fente
+    val coinAlpha = remember { Animatable(0f) }
+    val boxScale = remember { Animatable(1f) }
+    var busy by remember { mutableStateOf(false) }
+    val measurer = rememberTextMeasurer()
+    val label = remember(measurer) {
+        measurer.measure(
+            AnnotatedString("צדקה"),
+            style = TextStyle(color = GoldBright, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+        )
+    }
+
+    fun give() {
+        if (busy) return
+        busy = true
+        scope.launch {
+            coinY.snapTo(0f); coinAlpha.snapTo(1f)
+            coinY.animateTo(1f, tween(520, easing = FastOutLinearInEasing))
+            try {
+                MediaPlayer.create(context, R.raw.piece)?.apply {
+                    setOnCompletionListener { it.release() }
+                    start()
+                }
+            } catch (_: Exception) { }
+            coinAlpha.snapTo(0f)
+            boxScale.snapTo(0.96f)
+            boxScale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+            delay(700)
+            try { uri.openUri(Config.DON_URL) } catch (_: Exception) { }
+            busy = false
+        }
+    }
+
+    Column(
+        modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Brush.verticalGradient(listOf(NavyLight, Navy)))
+            .border(BorderStroke(1.5.dp, GoldBrush), RoundedCornerShape(22.dp))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { give() }
+            .padding(vertical = 18.dp, horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("Boîte de tsedaka", color = GoldBright, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+        Text("Touchez la boîte pour donner au Ohel du Rabbi", color = GoldLight, fontSize = 14.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.size(width = 220.dp, height = 210.dp).scale(boxScale.value)) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawPushke(label)
+                // La pièce qui tombe
+                if (coinAlpha.value > 0f) {
+                    val slotY = size.height * 0.30f
+                    val startY = -size.height * 0.05f
+                    val cy = startY + (slotY - startY) * coinY.value
+                    val r = 15.dp.toPx()
+                    val squash = 1f - 0.75f * coinY.value      // la pièce se met de profil en entrant
+                    val c = Offset(size.width * 0.47f, cy)
+                    drawOval(
+                        Brush.radialGradient(listOf(GoldBright, Color(0xFFB8861E)), center = c, radius = r),
+                        topLeft = Offset(c.x - r * squash, c.y - r), size = Size(2 * r * squash, 2 * r),
+                        alpha = coinAlpha.value
+                    )
+                    drawOval(
+                        GoldDeep, topLeft = Offset(c.x - r * squash, c.y - r), size = Size(2 * r * squash, 2 * r),
+                        style = Stroke(1.5.dp.toPx()), alpha = coinAlpha.value
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Le don se fait sur le site officiel du Ohel (ohelchabad.org).",
+            color = GoldLight.copy(alpha = .75f), fontSize = 12.sp, textAlign = TextAlign.Center
+        )
+    }
+}
+
+/** Dessine une boîte en perspective : face avant, côté droit, dessus avec la fente. */
+private fun DrawScope.drawPushke(label: androidx.compose.ui.text.TextLayoutResult) {
+    val w = size.width; val h = size.height
+    val fx0 = w * 0.12f; val fx1 = w * 0.74f          // face avant
+    val fy0 = h * 0.36f; val fy1 = h * 0.94f
+    val dx = w * 0.16f; val dy = h * 0.13f            // profondeur
+
+    // Ombre au sol
+    drawOval(
+        Brush.radialGradient(listOf(Color.Black.copy(alpha = .45f), Color.Transparent),
+            center = Offset((fx0 + fx1 + dx) / 2, fy1 + 4f), radius = w * 0.45f),
+        topLeft = Offset(fx0 - 10f, fy1 - 10f), size = Size(fx1 - fx0 + dx + 20f, 26f)
+    )
+    // Côté droit (plus sombre)
+    val side = Path().apply {
+        moveTo(fx1, fy0); lineTo(fx1 + dx, fy0 - dy); lineTo(fx1 + dx, fy1 - dy); lineTo(fx1, fy1); close()
+    }
+    drawPath(side, Brush.horizontalGradient(listOf(Color(0xFF7A5A17), Color(0xFF4E3A0E)), startX = fx1, endX = fx1 + dx))
+    // Dessus (plus clair)
+    val top = Path().apply {
+        moveTo(fx0, fy0); lineTo(fx0 + dx, fy0 - dy); lineTo(fx1 + dx, fy0 - dy); lineTo(fx1, fy0); close()
+    }
+    drawPath(top, Brush.verticalGradient(listOf(GoldBright, Color(0xFFD9B259)), startY = fy0 - dy, endY = fy0))
+    // Fente sur le dessus
+    val sx = (fx0 + fx1 + dx) / 2; val sy = fy0 - dy / 2
+    val slot = Path().apply {
+        moveTo(sx - w * 0.15f, sy + 3f); lineTo(sx - w * 0.15f + dx * .25f, sy - 4f)
+        lineTo(sx + w * 0.15f + dx * .25f, sy - 4f); lineTo(sx + w * 0.15f, sy + 3f); close()
+    }
+    drawPath(slot, Color(0xFF1A1206))
+    // Face avant
+    drawRect(
+        Brush.linearGradient(listOf(Color(0xFFE9C66A), Color(0xFFC4972E), Color(0xFF9C7420)),
+            start = Offset(fx0, fy0), end = Offset(fx1, fy1)),
+        topLeft = Offset(fx0, fy0), size = Size(fx1 - fx0, fy1 - fy0)
+    )
+    // Reflet vertical
+    drawRect(
+        Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0f), Color.White.copy(alpha = .28f), Color.White.copy(alpha = 0f)),
+            startX = fx0 + (fx1 - fx0) * .08f, endX = fx0 + (fx1 - fx0) * .32f),
+        topLeft = Offset(fx0 + (fx1 - fx0) * .08f, fy0), size = Size((fx1 - fx0) * .24f, fy1 - fy0)
+    )
+    // Cadre émeraude au centre avec « צדקה »
+    val m = (fx1 - fx0) * 0.12f
+    val px0 = fx0 + m; val px1 = fx1 - m; val py0 = fy0 + (fy1 - fy0) * .22f; val py1 = fy1 - (fy1 - fy0) * .18f
+    drawRoundRect(Forest, topLeft = Offset(px0, py0), size = Size(px1 - px0, py1 - py0),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f))
+    drawRoundRect(GoldDeep, topLeft = Offset(px0, py0), size = Size(px1 - px0, py1 - py0),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f), style = Stroke(2f))
+    drawText(label, topLeft = Offset((px0 + px1 - label.size.width) / 2, (py0 + py1 - label.size.height) / 2))
+    // Arêtes
+    val edge = Color(0xFF6B4E12)
+    drawLine(edge, Offset(fx1, fy0), Offset(fx1, fy1), 2f)
+    drawLine(Color(0xFFFFF1C2), Offset(fx0, fy0), Offset(fx1, fy0), 2f)
+    drawLine(edge, Offset(fx1, fy0), Offset(fx1 + dx, fy0 - dy), 1.5f)
+}

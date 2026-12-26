@@ -179,6 +179,7 @@ fun SearchScreen(vm: AppViewModel) {
             }
         }
         item { Box(Hpad) { CorpusCard(vm) } }
+        item { Box(Hpad) { TsedakaBox() } }
         item {
             Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
                 Box(

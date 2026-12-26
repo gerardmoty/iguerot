@@ -1,7 +1,10 @@
-IGUEROT HAKODECH — version 2.16
+IGUEROT HAKODECH — version 2.17
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.17
+- Boîte de tsedaka en relief sur l'accueil : bruit de la pièce, puis page de dons du Ohel.
+
 NOUVEAUTÉS DE LA VERSION 2.16
 - Nom de package com.iguerothakodech, celui enregistré sur Google Play.
   Attention : c'est une nouvelle application pour le téléphone ; désinstaller l'ancienne une fois.
