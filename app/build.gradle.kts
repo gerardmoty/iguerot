@@ -6,14 +6,14 @@ plugins {
 
 android {
     namespace = "com.iguerot.hakodech"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.iguerothakodech"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 19
-        versionName = "2.17"
+        targetSdk = 36
+        versionCode = 20
+        versionName = "2.18"
     }
 
     // Clé de signature PERMANENTE : chaque nouvel APK remplace le précédent sans désinstaller.

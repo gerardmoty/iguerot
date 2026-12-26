@@ -1,7 +1,10 @@
-IGUEROT HAKODECH — version 2.17
+IGUEROT HAKODECH — version 2.18
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.18
+- Cible Android 16 (niveau 36), comme l'exige Google Play.
+
 NOUVEAUTÉS DE LA VERSION 2.17
 - Boîte de tsedaka en relief sur l'accueil : bruit de la pièce, puis page de dons du Ohel.
 
