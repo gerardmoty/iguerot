@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.Pin
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
@@ -41,7 +41,7 @@ private data class Tab(val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
     Tab("Recherche", Icons.Default.Search),
-    Tab("Roue", Icons.Default.Casino),
+    Tab("Compteur", Icons.Default.Pin),
     Tab("Favoris", Icons.Default.Favorite),
     Tab("Historique", Icons.Default.History),
 )

@@ -1,7 +1,13 @@
-IGUEROT HAKODECH — version 2.12
+IGUEROT HAKODECH — version 2.13
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.13
+- La roue est remplacée par un compteur : les numéros des lettres défilent au hasard,
+  ralentissent, puis s'arrêtent sur une vraie lettre. En dessous : numéro, date,
+  référence et bouton « Lire la lettre ». Le bandeau de l'accueil est repris en haut.
+- L'onglet « Roue » s'appelle maintenant « Compteur ».
+
 NOUVEAUTÉS DE LA VERSION 2.12
 - Nouvelle page d'accueil selon votre modèle : bandeau noir et or, photo du Rabbi
   au Ohel en sépia, « Une lettre. Une prière. », bouton doré « Écrire au Ohel du Rabbi »,

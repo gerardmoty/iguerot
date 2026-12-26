@@ -230,7 +230,12 @@ fun SearchScreen(vm: AppViewModel) {
 
 /** Bandeau d'accueil : photo en sépia, « Une lettre. Une prière. », bouton vers le Ohel, vague dorée. */
 @Composable
-private fun HomeHero(onOhel: () -> Unit) {
+internal fun HomeHero(
+    onOhel: (() -> Unit)?,
+    heroHeight: androidx.compose.ui.unit.Dp = 470.dp,
+    slogan: String = "Une lettre.\nUne prière.",
+    sloganSize: androidx.compose.ui.unit.TextUnit = 44.sp,
+) {
     val sepia = remember {
         ColorFilter.colorMatrix(
             ColorMatrix(
@@ -243,7 +248,7 @@ private fun HomeHero(onOhel: () -> Unit) {
             )
         )
     }
-    Box(Modifier.fillMaxWidth().height(470.dp).background(Navy)) {
+    Box(Modifier.fillMaxWidth().height(heroHeight).background(Navy)) {
         // Photo à droite, fondue dans le noir à gauche et en bas.
         Image(
             painter = painterResource(R.drawable.photo_ohel),
@@ -271,12 +276,13 @@ private fun HomeHero(onOhel: () -> Unit) {
         )
         Column(Modifier.align(Alignment.CenterStart).padding(start = 26.dp, bottom = 40.dp)) {
             Text(
-                "Une lettre.\nUne prière.",
-                color = GoldLight, fontSize = 44.sp, lineHeight = 50.sp,
+                slogan,
+                color = GoldLight, fontSize = sloganSize, lineHeight = sloganSize * 1.14f,
                 fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.height(14.dp))
             Box(Modifier.width(110.dp).height(1.5.dp).background(Brush.horizontalGradient(listOf(Gold, Color.Transparent))))
+            if (onOhel != null) {
             Spacer(Modifier.height(34.dp))
             Row(
                 Modifier.clip(RoundedCornerShape(18.dp))
@@ -291,6 +297,7 @@ private fun HomeHero(onOhel: () -> Unit) {
                 Box(Modifier.width(1.dp).height(30.dp).background(Navy.copy(alpha = .35f)))
                 Spacer(Modifier.width(14.dp))
                 Text("Écrire au Ohel du Rabbi", color = Navy, fontSize = 19.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
+            }
             }
         }
         // Vague dorée vers la partie parchemin
