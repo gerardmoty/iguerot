@@ -100,25 +100,31 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
             Box(Modifier.width(120.dp).height(2.dp).background(GoldBrush))
             Text("IGUEROT HAKODECH", color = Color.White, fontSize = 15.sp, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Les lettres du Rabbi de Loubavitch en français",
+                tr("Les lettres du Rabbi de Loubavitch en français"),
                 color = GoldLight, fontFamily = FontFamily.Serif, fontSize = 17.sp, textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(6.dp))
             Card(colors = CardDefaults.cardColors(containerColor = Cream), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Bienvenue", color = Forest, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
-                    Text("Pour entrer dans l'application, indique ton prénom et ton adresse e-mail.", color = Muted, fontSize = 14.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("Bienvenue"), color = Forest, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
+                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                        TextButton(onClick = { Lang.toggle(ctx) }) {
+                            Text(if (Lang.english) "🇫🇷 Français" else "🇬🇧 English", color = GoldDeep, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    Text(tr("Pour entrer dans l'application, indique ton prénom et ton adresse e-mail."), color = Muted, fontSize = 14.sp)
                     OutlinedTextField(
                         name, { name = it }, Modifier.fillMaxWidth(),
-                        label = { Text("Prénom") }, singleLine = true, colors = goldFieldColors(),
+                        label = { Text(tr("Prénom")) }, singleLine = true, colors = goldFieldColors(),
                         isError = tried && name.isBlank()
                     )
                     OutlinedTextField(
                         email, { email = it.trim() }, Modifier.fillMaxWidth(),
-                        label = { Text("Adresse e-mail") }, singleLine = true, colors = goldFieldColors(),
+                        label = { Text(tr("Adresse e-mail")) }, singleLine = true, colors = goldFieldColors(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         isError = tried && !emailOk,
-                        supportingText = { if (tried && !emailOk) Text("Adresse e-mail invalide") }
+                        supportingText = { if (tried && !emailOk) Text(tr("Adresse e-mail invalide")) }
                     )
                     Row(
                         Modifier.fillMaxWidth().clickable { consent = !consent },
@@ -136,11 +142,11 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
                         colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = GoldBright),
                         border = BorderStroke(1.5.dp, GoldBrush),
                         shape = RoundedCornerShape(26.dp)
-                    ) { Text("Entrer", fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif) }
+                    ) { Text(tr("Entrer"), fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif) }
                     Text(
-                        "Ton prénom et ton e-mail sont transmis à l'éditeur de l'application, uniquement pour " +
+                        tr("Ton prénom et ton e-mail sont transmis à l'éditeur de l'application, uniquement pour " +
                             "te tenir informé(e) si tu as coché la case. Ils ne sont ni vendus ni partagés. " +
-                            "Tu peux demander leur suppression à tout moment (bouton WhatsApp dans les réglages).",
+                            "Tu peux demander leur suppression à tout moment (bouton WhatsApp dans les réglages)."),
                         color = Muted, fontSize = 11.sp
                     )
                 }
@@ -172,8 +178,8 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
             Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Forest) }
-            Text("Réglages", color = Forest, fontWeight = FontWeight.SemiBold)
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour"), tint = Forest) }
+            Text(tr("Réglages"), color = Forest, fontWeight = FontWeight.SemiBold)
         }
         HorizontalDivider(color = CardBorder)
 
@@ -181,12 +187,12 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SettingsCard("Lecture") {
-                SwitchRow("Bouton « Écouter la lettre »", "Lecture des lettres à voix haute.", settings.voiceEnabled) {
+            SettingsCard(tr("Lecture")) {
+                SwitchRow(tr("Bouton « Écouter la lettre »"), tr("Lecture des lettres à voix haute."), settings.voiceEnabled) {
                     settings.updateVoice(it)
                 }
                 if (settings.voiceEnabled) SwitchRow(
-                    "Voix Aurore",
+                    tr("Voix Aurore"),
                     "Voix française naturelle (Internet la première fois, puis gardée sur le téléphone). Désactivée : voix du téléphone.",
                     settings.useAurore
                 ) { settings.updateAurore(it) }
@@ -196,54 +202,54 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
                         enabled = !voice.testing,
                         modifier = Modifier.fillMaxWidth(),
                         border = BorderStroke(1.dp, Gold)
-                    ) { Text(if (voice.testing) "Essai en cours…" else "Tester la voix Aurore", color = Forest) }
+                    ) { Text(if (voice.testing) tr("Essai en cours…") else tr("Tester la voix Aurore"), color = Forest) }
                     voice.testResult?.let {
                         Text(it, color = if (it.startsWith("✓")) Forest else Color(0xFF9E3D32), fontSize = 13.sp)
                     }
                 }
-                Text("Taille du texte des lettres : ${settings.textSize.toInt()}", color = Ink, fontSize = 14.sp)
+                Text(tr("Taille du texte des lettres : ${settings.textSize.toInt()}", "Letter text size: ${settings.textSize.toInt()}"), color = Ink, fontSize = 14.sp)
                 Slider(
                     value = settings.textSize, onValueChange = { settings.updateTextSize(it) },
                     valueRange = 13f..28f, steps = 14,
                     colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Forest)
                 )
                 Text(
-                    "Ceci est un exemple de texte à cette taille.",
+                    tr("Ceci est un exemple de texte à cette taille."),
                     color = Ink, fontSize = settings.textSize.sp, fontFamily = FontFamily.Serif
                 )
             }
 
-            SettingsCard("Alertes") {
-                SwitchRow("Nouvelles lettres", "Être prévenu(e) quand de nouvelles lettres sont publiées.", settings.alertsEnabled) {
+            SettingsCard(tr("Alertes")) {
+                SwitchRow(tr("Nouvelles lettres"), tr("Être prévenu(e) quand de nouvelles lettres sont publiées."), settings.alertsEnabled) {
                     settings.updateAlerts(it)
                     if (it) askNotif()
                     onAlertsChanged(it)
                 }
             }
 
-            SettingsCard("Mon profil") {
-                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Prénom") }, singleLine = true, colors = goldFieldColors())
+            SettingsCard(tr("Mon profil")) {
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(tr("Prénom")) }, singleLine = true, colors = goldFieldColors())
                 OutlinedTextField(
-                    email, { email = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Adresse e-mail") }, singleLine = true,
+                    email, { email = it.trim() }, Modifier.fillMaxWidth(), label = { Text(tr("Adresse e-mail")) }, singleLine = true,
                     colors = goldFieldColors(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     isError = !Settings.isValidEmail(email)
                 )
                 Row(Modifier.fillMaxWidth().clickable { consent = !consent }, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(consent, { consent = it }, colors = CheckboxDefaults.colors(checkedColor = Forest))
-                    Text("Recevoir les nouvelles par e-mail", color = Ink, fontSize = 14.sp)
+                    Text(tr("Recevoir les nouvelles par e-mail"), color = Ink, fontSize = 14.sp)
                 }
                 if (changed) Button(
                     onClick = { onEditProfile(name, email, consent) },
                     enabled = name.isNotBlank() && Settings.isValidEmail(email),
                     colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = Color.White)
-                ) { Text("Enregistrer") }
+                ) { Text(tr("Enregistrer")) }
             }
 
-            SettingsCard("Nous contacter") {
+            SettingsCard(tr("Nous contacter")) {
                 val numbers = listOf("WhatsApp France" to Config.WHATSAPP_FRANCE, "WhatsApp Israël" to Config.WHATSAPP_ISRAEL)
                     .filter { it.second.isNotBlank() }
                 if (numbers.isEmpty()) {
-                    Text("Les numéros WhatsApp seront ajoutés prochainement.", color = Muted, fontSize = 13.sp)
+                    Text(tr("Les numéros WhatsApp seront ajoutés prochainement."), color = Muted, fontSize = 13.sp)
                 }
                 numbers.forEach { (label, number) ->
                     OutlinedButton(
@@ -258,25 +264,25 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
                 }
             }
 
-            SettingsCard("Partager") {
+            SettingsCard(tr("Partager")) {
                 Button(
                     onClick = {
                         val msg = "Découvre l'application Iguerot Hakodech : les lettres du Rabbi en français, " +
                             "la roue des 12 tribus et la demande de bénédiction au Ohel." +
                             (if (Config.PARTAGE_URL.isNotBlank()) "\n\nTéléchargement : ${Config.PARTAGE_URL}" else "")
                         val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, msg) }
-                        context.startActivity(Intent.createChooser(send, "Partager l'application"))
+                        context.startActivity(Intent.createChooser(send, tr("Partager l'application")))
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = GoldBright)
-                ) { Text("Partager l'application") }
-                if (Config.PARTAGE_URL.isBlank()) Text("Le lien de téléchargement sera ajouté prochainement.", color = Muted, fontSize = 12.sp)
+                ) { Text(tr("Partager l'application")) }
+                if (Config.PARTAGE_URL.isBlank()) Text(tr("Le lien de téléchargement sera ajouté prochainement."), color = Muted, fontSize = 12.sp)
             }
 
-            SettingsCard("À propos") {
+            SettingsCard(tr("À propos")) {
                 Text("Iguerot Hakodech — version ${BuildConfig.VERSION_NAME}", color = Ink, fontSize = 14.sp)
-                Text("Les lettres du Rabbi de Loubavitch en français.", color = Muted, fontSize = 13.sp)
-                Text("Traductions : koulam.app", color = Muted.copy(alpha = .7f), fontSize = 11.sp)
+                Text(tr("Les lettres du Rabbi de Loubavitch en français."), color = Muted, fontSize = 13.sp)
+                Text(tr("Traductions : koulam.app"), color = Muted.copy(alpha = .7f), fontSize = 11.sp)
             }
             Spacer(Modifier.height(20.dp))
         }

@@ -92,9 +92,9 @@ fun WheelScreen(vm: AppViewModel) {
         Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        Text("Le compteur des lettres", fontSize = 28.sp, color = ForestDark, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+        Text(tr("Le compteur des lettres"), fontSize = 28.sp, color = ForestDark, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         Text(
-            "Touchez le compteur : il choisit une lettre parmi les ${fmt(max)}.",
+            tr("Touchez le compteur : il choisit une lettre parmi les ${fmt(max)}.", "Tap the counter: it chooses a letter among the ${fmt(max)}."),
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(18.dp))
@@ -110,7 +110,7 @@ fun WheelScreen(vm: AppViewModel) {
                 .padding(vertical = 26.dp, horizontal = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("LETTRE N°", color = GoldLight, fontSize = 13.sp, letterSpacing = 5.sp, fontFamily = FontFamily.Serif)
+            Text(tr("LETTRE N°"), color = GoldLight, fontSize = 13.sp, letterSpacing = 5.sp, fontFamily = FontFamily.Serif)
             Spacer(Modifier.height(14.dp))
             Row(
                 Modifier.scale(pop.value),
@@ -137,7 +137,7 @@ fun WheelScreen(vm: AppViewModel) {
                     .padding(horizontal = 26.dp, vertical = 12.dp)
             ) {
                 Text(
-                    if (vm.spinning) "Les lettres défilent…" else "Lancer le compteur",
+                    if (vm.spinning) tr("Les lettres défilent…") else tr("Lancer le compteur"),
                     color = Navy, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif
                 )
             }
@@ -187,7 +187,7 @@ fun WheelScreen(vm: AppViewModel) {
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.width(120.dp).height(1.5.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold, Color.Transparent))))
                 Spacer(Modifier.height(10.dp))
-                Text("RÉFÉRENCE", color = GoldDeep, fontSize = 12.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+                Text(tr("RÉFÉRENCE"), color = GoldDeep, fontSize = 12.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
                 Text(l.reference, color = Ink, fontSize = 15.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(14.dp))
                 Box(
@@ -195,14 +195,14 @@ fun WheelScreen(vm: AppViewModel) {
                         .border(BorderStroke(1.dp, GoldBrush), RoundedCornerShape(16.dp))
                         .padding(horizontal = 22.dp, vertical = 10.dp)
                 ) {
-                    Text("Lire la lettre", color = GoldBright, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif)
+                    Text(tr("Lire la lettre"), color = GoldBright, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif)
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Le compteur s'arrête sur une vraie lettre, avec son numéro, sa date et son texte intégral. " +
-                "Sans connexion, il choisit parmi les lettres déjà enregistrées sur le téléphone.",
+            tr("Le compteur s'arrête sur une vraie lettre, avec son numéro, sa date et son texte intégral. " +
+                "Sans connexion, il choisit parmi les lettres déjà enregistrées sur le téléphone."),
             color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center
         )
     }

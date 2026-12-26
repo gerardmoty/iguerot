@@ -12,8 +12,8 @@ android {
         applicationId = "com.iguerothakodech"
         minSdk = 24
         targetSdk = 36
-        versionCode = 22
-        versionName = "2.20"
+        versionCode = 23
+        versionName = "2.21"
     }
 
     // Clé de signature PERMANENTE : chaque nouvel APK remplace le précédent sans désinstaller.
@@ -65,6 +65,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     // Lecture des pages HTML de koulam.app
     implementation("org.jsoup:jsoup:1.18.3")
+    implementation("com.google.mlkit:translate:17.0.3")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }

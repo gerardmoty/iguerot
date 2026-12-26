@@ -103,8 +103,8 @@ fun OhelButton(onClick: () -> Unit) {
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Demande de bénédiction", color = GoldBright, fontWeight = FontWeight.Bold, fontSize = 17.sp, fontFamily = FontFamily.Serif)
-                Text("Envoyer une lettre au Ohel du Rabbi", color = GoldLight, fontSize = 13.sp)
+                Text(tr("Demande de bénédiction"), color = GoldBright, fontWeight = FontWeight.Bold, fontSize = 17.sp, fontFamily = FontFamily.Serif)
+                Text(tr("Envoyer une lettre au Ohel du Rabbi"), color = GoldLight, fontSize = 13.sp)
             }
             Icon(Icons.Default.Email, null, tint = Gold)
         }
@@ -161,7 +161,7 @@ fun OhelScreen(onBack: () -> Unit) {
             putExtra(Intent.EXTRA_TEXT, body)
         }
         try {
-            context.startActivity(Intent.createChooser(intent, "Envoyer la lettre au Ohel"))
+            context.startActivity(Intent.createChooser(intent, tr("Envoyer la lettre au Ohel")))
         } catch (e: ActivityNotFoundException) {
             val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cb.setPrimaryClip(ClipData.newPlainText("Lettre pour le Ohel", body))
@@ -179,8 +179,8 @@ fun OhelScreen(onBack: () -> Unit) {
             Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Forest) }
-            Text("Lettre au Ohel", color = Forest, fontWeight = FontWeight.SemiBold)
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour"), tint = Forest) }
+            Text(tr("Lettre au Ohel"), color = Forest, fontWeight = FontWeight.SemiBold)
         }
         HorizontalDivider(color = CardBorder)
 
@@ -195,47 +195,47 @@ fun OhelScreen(onBack: () -> Unit) {
                 OhelImage(Modifier.fillMaxSize(), alignment = BiasAlignment(0f, -0.4f))
             }
             Text(
-                "Demande de bénédiction",
+                tr("Demande de bénédiction"),
                 color = Forest, fontSize = 24.sp, fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Serif, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
             )
             Text(
-                "Les lettres envoyées à Ohel Chabad Lubavitch sont déposées au Ohel du Rabbi peu après leur réception. " +
-                    "Indique le nom et le nom de la mère de chaque personne (de préférence le nom juif). La lettre peut être écrite en n'importe quelle langue.",
+                tr("Les lettres envoyées à Ohel Chabad Lubavitch sont déposées au Ohel du Rabbi peu après leur réception. " +
+                    "Indique le nom et le nom de la mère de chaque personne (de préférence le nom juif). La lettre peut être écrite en n'importe quelle langue."),
                 color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center
             )
 
-            SectionTitle("Pour qui ?")
+            SectionTitle(tr("Pour qui ?"))
             people.forEachIndexed { i, p ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(p.name, { p.name = it }, Modifier.weight(1f), label = { Text("Prénom") }, singleLine = true, colors = fieldColors)
+                    OutlinedTextField(p.name, { p.name = it }, Modifier.weight(1f), label = { Text(tr("Prénom")) }, singleLine = true, colors = fieldColors)
                     Spacer(Modifier.width(6.dp))
-                    OutlinedTextField(p.mother, { p.mother = it }, Modifier.weight(1f), label = { Text("Nom de la mère") }, singleLine = true, colors = fieldColors)
-                    if (people.size > 1) IconButton(onClick = { people.removeAt(i) }) { Icon(Icons.Default.Close, "Retirer", tint = Muted) }
+                    OutlinedTextField(p.mother, { p.mother = it }, Modifier.weight(1f), label = { Text(tr("Nom de la mère")) }, singleLine = true, colors = fieldColors)
+                    if (people.size > 1) IconButton(onClick = { people.removeAt(i) }) { Icon(Icons.Default.Close, tr("Retirer"), tint = Muted) }
                 }
             }
             TextButton(onClick = { people.add(Person()) }) {
-                Icon(Icons.Default.Add, null, tint = Forest); Spacer(Modifier.width(4.dp)); Text("Ajouter une personne", color = Forest)
+                Icon(Icons.Default.Add, null, tint = Forest); Spacer(Modifier.width(4.dp)); Text(tr("Ajouter une personne"), color = Forest)
             }
-            Text("Laisser vide si la demande concerne seulement le signataire.", color = Muted, fontSize = 12.sp)
+            Text(tr("Laisser vide si la demande concerne seulement le signataire."), color = Muted, fontSize = 12.sp)
 
-            SectionTitle("Ta demande")
+            SectionTitle(tr("Ta demande"))
             OutlinedTextField(
                 request, { request = it }, Modifier.fillMaxWidth(),
-                placeholder = { Text("Ex. une bénédiction pour la guérison, la Parnassa, la réussite…") },
+                placeholder = { Text(tr("Ex. une bénédiction pour la guérison, la Parnassa, la réussite…")) },
                 minLines = 5, colors = fieldColors
             )
             OutlinedTextField(
                 resolution, { resolution = it }, Modifier.fillMaxWidth(),
-                label = { Text("Bonne résolution / mitsva ajoutée (facultatif)") },
+                label = { Text(tr("Bonne résolution / mitsva ajoutée (facultatif)")) },
                 minLines = 2, colors = fieldColors
             )
 
-            SectionTitle("Signataire")
+            SectionTitle(tr("Signataire"))
             Row {
-                OutlinedTextField(signerName, { signerName = it }, Modifier.weight(1f), label = { Text("Ton prénom") }, singleLine = true, colors = fieldColors)
+                OutlinedTextField(signerName, { signerName = it }, Modifier.weight(1f), label = { Text(tr("Ton prénom")) }, singleLine = true, colors = fieldColors)
                 Spacer(Modifier.width(6.dp))
-                OutlinedTextField(signerMother, { signerMother = it }, Modifier.weight(1f), label = { Text("Nom de ta mère") }, singleLine = true, colors = fieldColors)
+                OutlinedTextField(signerMother, { signerMother = it }, Modifier.weight(1f), label = { Text(tr("Nom de ta mère")) }, singleLine = true, colors = fieldColors)
             }
 
             // Tsedaka avant d'écrire au Rabbi
@@ -245,9 +245,9 @@ fun OhelScreen(onBack: () -> Unit) {
                 border = BorderStroke(1.dp, Gold)
             ) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text("Tsedaka", color = Forest, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(tr("Tsedaka"), color = Forest, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
-                        "Il est de coutume de donner la tsedaka avant d'écrire au Rabbi.",
+                        tr("Il est de coutume de donner la tsedaka avant d'écrire au Rabbi."),
                         color = Ink, fontSize = 13.sp
                     )
                     Spacer(Modifier.height(8.dp))
@@ -257,7 +257,7 @@ fun OhelScreen(onBack: () -> Unit) {
                     ) {
                         Icon(Icons.Default.VolunteerActivism, null, tint = Forest)
                         Spacer(Modifier.width(8.dp))
-                        Text("Faire un don au Ohel", color = Forest)
+                        Text(tr("Faire un don au Ohel"), color = Forest)
                     }
                 }
             }
@@ -271,7 +271,7 @@ fun OhelScreen(onBack: () -> Unit) {
                 Icon(Icons.Default.Email, null, tint = Gold); Spacer(Modifier.width(8.dp))
                 Text("Envoyer à $OHEL_EMAIL", fontSize = 15.sp)
             }
-            if (!canSend) Text("Remplis ta demande, ton prénom et le nom de ta mère.", color = Muted, fontSize = 12.sp)
+            if (!canSend) Text(tr("Remplis ta demande, ton prénom et le nom de ta mère."), color = Muted, fontSize = 12.sp)
             Text(
                 "Ta messagerie s'ouvre avec la lettre prête : vérifie-la puis appuie sur Envoyer.",
                 color = Muted, fontSize = 12.sp
@@ -279,11 +279,11 @@ fun OhelScreen(onBack: () -> Unit) {
 
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, CardBorder)) {
                 Column(Modifier.padding(14.dp)) {
-                    Text("Autres moyens d'envoi", color = Forest, fontWeight = FontWeight.SemiBold)
+                    Text(tr("Autres moyens d'envoi"), color = Forest, fontWeight = FontWeight.SemiBold)
                     Text("Fax : +1 (718) 723-4444", color = Ink, fontSize = 13.sp)
                     Text("Courrier : 226-20 Francis Lewis Blvd, Cambria Heights, NY 11411, USA", color = Ink, fontSize = 13.sp)
-                    TextButton(onClick = { uri.openUri(OHEL_FORM_URL) }) { Text("Formulaire en ligne Ohel Chabad", color = GoldDeep) }
-                    TextButton(onClick = { uri.openUri(OHEL_INFO_URL) }) { Text("Comment écrire une lettre (ohelchabad.org)", color = GoldDeep) }
+                    TextButton(onClick = { uri.openUri(OHEL_FORM_URL) }) { Text(tr("Formulaire en ligne Ohel Chabad"), color = GoldDeep) }
+                    TextButton(onClick = { uri.openUri(OHEL_INFO_URL) }) { Text(tr("Comment écrire une lettre (ohelchabad.org)"), color = GoldDeep) }
                 }
             }
             Spacer(Modifier.height(20.dp))

@@ -108,7 +108,7 @@ fun LetterScreen(
             Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Forest) }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour"), tint = Forest) }
             Text(letter.title, color = Forest, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             TextButton(onClick = { settings.updateTextSize(fontSize - 1f) }) {
                 Text("A−", color = Muted, fontSize = 14.sp)
@@ -119,7 +119,7 @@ fun LetterScreen(
             IconButton(onClick = onToggleFavorite) {
                 Icon(
                     if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
+                    contentDescription = if (isFavorite) tr("Retirer des favoris") else tr("Ajouter aux favoris"),
                     tint = if (isFavorite) Gold else Forest
                 )
             }
@@ -131,12 +131,12 @@ fun LetterScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                if (letter.numbered) "LETTRE N°${letter.number}" else "COMPLÉMENTS",
+                if (letter.numbered) tr("LETTRE N°${letter.number}", "LETTER NO. ${letter.number}") else tr("COMPLÉMENTS"),
                 color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, fontSize = 13.sp
             )
             Text(letter.title, color = Forest, fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
             Text(
-                letter.date.ifBlank { "Date non indiquée dans la source" },
+                letter.date.ifBlank { tr("Date non indiquée dans la source") },
                 color = GoldDeep, fontWeight = FontWeight.Medium
             )
 
@@ -153,16 +153,16 @@ fun LetterScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             when (st) {
-                                Speaker.State.SPEAKING -> if (speaker.loading && mine) "Préparation…" else "Pause"
-                                Speaker.State.PAUSED -> "Reprendre"
-                                Speaker.State.IDLE -> "Écouter la lettre"
+                                Speaker.State.SPEAKING -> if (speaker.loading && mine) tr("Préparation…") else tr("Pause")
+                                Speaker.State.PAUSED -> tr("Reprendre")
+                                Speaker.State.IDLE -> tr("Écouter la lettre")
                             }, color = Color.White
                         )
                     }
                     if (st == Speaker.State.IDLE) {
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            "Je te lis la lettre",
+                            tr("Je te lis la lettre"),
                             color = GoldDeep, fontSize = 16.sp,
                             fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic
                         )
@@ -170,13 +170,15 @@ fun LetterScreen(
                     if (st != Speaker.State.IDLE) {
                         Spacer(Modifier.width(6.dp))
                         TextButton(onClick = { speaker.stop() }) {
-                            Icon(Icons.Default.Stop, null, tint = Forest); Text("Arrêter", color = Forest)
+                            Icon(Icons.Default.Stop, null, tint = Forest); Text(tr("Arrêter"), color = Forest)
                         }
                     }
                 }
-                if (mine && speaker.loading) Text("Préparation de la voix Aurore…", color = Muted, fontSize = 12.sp)
+                if (mine && speaker.loading) Text(tr("Préparation de la voix Aurore…"), color = Muted, fontSize = 12.sp)
                 if (mine) speaker.error?.let { Text(it, color = Color(0xFF9E3D32), fontSize = 12.sp) }
             }
+
+            if (Lang.english) EnglishTranslationCard(letter.id, letter.body, fontSize)
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -203,7 +205,7 @@ fun LetterScreen(
                 border = BorderStroke(1.5.dp, GoldBrush)
             ) {
                 Column(Modifier.fillMaxWidth().background(ForestBrush).padding(16.dp)) {
-                    Text("RÉFÉRENCE", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)
+                    Text(tr("RÉFÉRENCE"), color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(letter.reference, color = Color.White)
                     Spacer(Modifier.height(8.dp))
@@ -214,16 +216,16 @@ fun LetterScreen(
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, shareText(letter))
                             }
-                            context.startActivity(Intent.createChooser(send, "Partager la lettre"))
+                            context.startActivity(Intent.createChooser(send, tr("Partager la lettre")))
                         }) {
                             Icon(Icons.Default.Share, null, tint = Gold)
                             Spacer(Modifier.width(6.dp))
-                            Text("Partager", color = Gold)
+                            Text(tr("Partager"), color = Gold)
                         }
                     }
                     // Mention discrète de la source de la traduction
                     Text(
-                        "Traduction : koulam.app",
+                        tr("Traduction : koulam.app"),
                         color = GoldLight.copy(alpha = .55f), fontSize = 11.sp,
                         modifier = Modifier.clickable { uri.openUri(letter.sourceUrl) }.padding(top = 2.dp)
                     )

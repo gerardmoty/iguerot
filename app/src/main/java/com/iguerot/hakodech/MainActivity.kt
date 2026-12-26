@@ -12,6 +12,7 @@ import com.iguerot.hakodech.ui.IguerotTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.iguerot.hakodech.ui.Lang.init(this)
         enableEdgeToEdge()
         setContent {
             IguerotTheme {

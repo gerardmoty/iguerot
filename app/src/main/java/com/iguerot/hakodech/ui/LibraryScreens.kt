@@ -44,8 +44,8 @@ fun FavoritesScreen(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Text("Mes lettres favorites", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif)
-            if (vm.favorites.isNotEmpty()) Text("${vm.favorites.size} lettre(s)", color = Muted)
+            Text(tr("Mes lettres favorites"), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif)
+            if (vm.favorites.isNotEmpty()) Text(tr("${vm.favorites.size} lettre(s)", "${vm.favorites.size} letter(s)"), color = Muted)
         }
         if (vm.favorites.isEmpty()) item {
             EmptyState(Icons.Default.FavoriteBorder, "Aucune lettre favorite pour le moment.\nOuvre une lettre et touche le cœur pour la garder ici.")
@@ -65,12 +65,12 @@ fun HistoryScreen(vm: AppViewModel) {
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Lettres consultées", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
-                if (vm.history.isNotEmpty()) TextButton(onClick = { confirm = true }) { Text("Effacer", color = GoldDeep) }
+                Text(tr("Lettres consultées"), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
+                if (vm.history.isNotEmpty()) TextButton(onClick = { confirm = true }) { Text(tr("Effacer"), color = GoldDeep) }
             }
         }
         if (vm.history.isEmpty()) item {
-            EmptyState(Icons.Default.History, "Les lettres que tu ouvres apparaîtront ici.")
+            EmptyState(Icons.Default.History, tr("Les lettres que tu ouvres apparaîtront ici."))
         }
         items(vm.history, key = { it.first.id }) { (l, at) ->
             LetterCard(l, emptyList(), subtitle = df.format(Date(at))) { vm.open(l) }
@@ -78,10 +78,10 @@ fun HistoryScreen(vm: AppViewModel) {
     }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
-        title = { Text("Effacer l'historique ?") },
-        text = { Text("Les favoris ne seront pas touchés.") },
-        confirmButton = { TextButton(onClick = { vm.clearHistory(); confirm = false }) { Text("Effacer") } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Annuler") } }
+        title = { Text(tr("Effacer l'historique ?")) },
+        text = { Text(tr("Les favoris ne seront pas touchés.")) },
+        confirmButton = { TextButton(onClick = { vm.clearHistory(); confirm = false }) { Text(tr("Effacer")) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr("Annuler")) } }
     )
 }
 

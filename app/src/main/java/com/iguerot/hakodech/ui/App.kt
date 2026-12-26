@@ -2,6 +2,9 @@ package com.iguerot.hakodech.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
@@ -82,8 +85,20 @@ fun IguerotApp(vm: AppViewModel) {
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = { if (open != null) vm.closeLetter(); vm.showSettings = true }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Réglages", tint = Gold)
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+                        IconButton(onClick = { if (open != null) vm.closeLetter(); vm.showSettings = true }) {
+                            Icon(Icons.Default.Settings, contentDescription = tr("Réglages"), tint = Gold)
+                        }
+                        // Drapeau : touche pour passer en anglais (ou revenir en français)
+                        Box(
+                            Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                                .border(androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .7f)), androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                                .clickable { Lang.toggle(ctx) }
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(if (Lang.english) "🇫🇷 FR" else "🇬🇧 EN", color = GoldLight, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 },
                 actions = {
@@ -100,8 +115,8 @@ fun IguerotApp(vm: AppViewModel) {
                     NavigationBarItem(
                         selected = vm.tab == i && open == null && !ohel && !settingsOpen,
                         onClick = { if (open != null) vm.closeLetter(); vm.showOhel = false; vm.showSettings = false; vm.tab = i },
-                        icon = { Icon(t.icon, contentDescription = t.label) },
-                        label = { Text(t.label, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                        icon = { Icon(t.icon, contentDescription = tr(t.label)) },
+                        label = { Text(tr(t.label), fontSize = 13.sp, fontWeight = FontWeight.Medium) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = GoldBright, selectedTextColor = GoldBright,
                             indicatorColor = Forest, unselectedIconColor = Gold,

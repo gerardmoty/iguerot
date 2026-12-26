@@ -104,31 +104,31 @@ fun SearchScreen(vm: AppViewModel) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            if (vm.newLetters == 1) "Une nouvelle lettre publiée !" else "${fmt(vm.newLetters)} nouvelles lettres publiées !",
+                            if (vm.newLetters == 1) tr("Une nouvelle lettre publiée !") else tr("${fmt(vm.newLetters)} nouvelles lettres publiées !", "${fmt(vm.newLetters)} new letters published!"),
                             color = Forest, fontWeight = FontWeight.Bold
                         )
-                        Text("Touchez « Télécharger » pour les ajouter.", color = Ink, fontSize = 12.sp)
+                        Text(tr("Touchez « Télécharger » pour les ajouter."), color = Ink, fontSize = 12.sp)
                     }
                     Button(
                         onClick = { vm.dismissNewLetters(); vm.startSync() },
                         colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = Gold)
-                    ) { Text("Télécharger") }
+                    ) { Text(tr("Télécharger")) }
                 }
             }
         }
         item {
             Column(Hpad) {
                 Text(
-                    "Retrouver une lettre", fontSize = 32.sp, fontWeight = FontWeight.Bold,
+                    tr("Retrouver une lettre"), fontSize = 32.sp, fontWeight = FontWeight.Bold,
                     color = ForestDark, fontFamily = FontFamily.Serif, lineHeight = 38.sp
                 )
-                Text("Par thème, mot-clé ou numéro de lettre.", color = Muted, fontSize = 16.sp)
+                Text(tr("Par thème, mot-clé ou numéro de lettre."), color = Muted, fontSize = 16.sp)
                 Spacer(Modifier.height(16.dp))
                 OutlinedTextField(
                     value = vm.queryText,
                     onValueChange = vm::onQueryChange,
                     modifier = Modifier.fillMaxWidth().height(60.dp),
-                    placeholder = { Text("Mot-clé ou numéro de lettre…", fontSize = 17.sp) },
+                    placeholder = { Text(tr("Mot-clé ou numéro de lettre…"), fontSize = 17.sp) },
                     leadingIcon = {
                         Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Search, null, tint = ForestDark, modifier = Modifier.size(26.dp))
@@ -138,7 +138,7 @@ fun SearchScreen(vm: AppViewModel) {
                     },
                     trailingIcon = {
                         if (vm.queryText.isNotEmpty()) IconButton(onClick = { vm.onQueryChange("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Effacer")
+                            Icon(Icons.Default.Clear, contentDescription = tr("Effacer"))
                         }
                     },
                     singleLine = true,
@@ -171,7 +171,7 @@ fun SearchScreen(vm: AppViewModel) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            t.label, color = if (selected) GoldBright else ForestDark,
+                            tr(t.label), color = if (selected) GoldBright else ForestDark,
                             fontSize = 17.sp, fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -198,26 +198,26 @@ fun SearchScreen(vm: AppViewModel) {
             item {
                 Column(Hpad) {
                     val head = when {
-                        q.number != null -> if (vm.results.isEmpty()) "" else "Lettre n°${q.number}"
-                        vm.resultTotal == 0 -> "Aucune lettre trouvée"
-                        vm.resultTotal == 1 -> "1 lettre trouvée"
-                        else -> "${fmt(vm.resultTotal)} lettres trouvées"
+                        q.number != null -> if (vm.results.isEmpty()) "" else tr("Lettre n°${q.number}", "Letter no. ${q.number}")
+                        vm.resultTotal == 0 -> tr("Aucune lettre trouvée")
+                        vm.resultTotal == 1 -> tr("1 lettre trouvée")
+                        else -> tr("${fmt(vm.resultTotal)} lettres trouvées", "${fmt(vm.resultTotal)} letters found")
                     }
                     if (head.isNotEmpty()) Text(head, color = Forest, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     q.theme?.let { th ->
                         Text(
-                            "Recherche élargie (« ${th.label} ») : " + th.terms.joinToString(", ") { it.removeSuffix("*") },
+                            tr("Recherche élargie (« ${th.label} ») : ", "Extended search (“${tr(th.label)}”): ") + th.terms.joinToString(", ") { it.removeSuffix("*") },
                             color = Muted, fontSize = 12.sp
                         )
                     }
                     if (vm.resultTotal > vm.results.size && q.number == null) {
-                        Text("Affichage des ${vm.results.size} premières, par ordre de numéro.", color = Muted, fontSize = 12.sp)
+                        Text(tr("Affichage des ${vm.results.size} premières, par ordre de numéro.", "Showing the first ${vm.results.size}, in number order."), color = Muted, fontSize = 12.sp)
                     }
                     vm.searchMessage?.let { Text(it, color = Color(0xFF9E3D32)) }
                     if (q.number == null && vm.localLetters < LetterRepository.ANNOUNCED_LETTERS && vm.resultTotal == 0) {
                         Text(
-                            "La recherche par mot-clé porte sur les lettres enregistrées sur le téléphone. " +
-                                "Télécharge la collection ci-dessus pour chercher dans toutes les lettres.",
+                            tr("La recherche par mot-clé porte sur les lettres enregistrées sur le téléphone. " +
+                                "Télécharge la collection ci-dessus pour chercher dans toutes les lettres."),
                             color = Muted, fontSize = 13.sp
                         )
                     }
@@ -254,7 +254,7 @@ internal fun HomeHero(onOhel: (() -> Unit)?) {
                     .offset(x = w * (43f / 887f), y = h * (527f / 750f))
                     .size(width = w * (565f / 887f), height = h * (98f / 750f))
                     .clip(RoundedCornerShape(18.dp))
-                    .clickable(onClickLabel = "Écrire au Ohel du Rabbi", onClick = onOhel)
+                    .clickable(onClickLabel = tr("Écrire au Ohel du Rabbi"), onClick = onOhel)
             )
         }
     }
@@ -278,12 +278,12 @@ private fun CorpusCard(vm: AppViewModel) {
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "${fmt(vm.localLetters)} lettres disponibles",
+                        tr("${fmt(vm.localLetters)} lettres disponibles", "${fmt(vm.localLetters)} letters available"),
                         color = ForestDark, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif
                     )
                     Text(
-                        if (complete) "Consultables hors connexion"
-                        else "${fmt(vm.localPages)} / ${fmt(totalPages)} pages téléchargées",
+                        if (complete) tr("Consultables hors connexion")
+                        else tr("${fmt(vm.localPages)} / ${fmt(totalPages)} pages téléchargées", "${fmt(vm.localPages)} / ${fmt(totalPages)} pages downloaded"),
                         color = Muted, fontSize = 15.sp
                     )
                 }
@@ -296,8 +296,8 @@ private fun CorpusCard(vm: AppViewModel) {
                     color = Gold, trackColor = GoldLight
                 )
                 Spacer(Modifier.height(6.dp))
-                Text("Téléchargement page ${s.donePages} / ${s.totalPages}… (l'application doit rester ouverte)", color = Muted, fontSize = 12.sp)
-                OutlinedButton(onClick = vm::stopSync, modifier = Modifier.fillMaxWidth()) { Text("Mettre en pause", color = Forest) }
+                Text(tr("Téléchargement page ${s.donePages} / ${s.totalPages}… (l'application doit rester ouverte)", "Downloading page ${s.donePages} / ${s.totalPages}… (keep the app open)"), color = Muted, fontSize = 12.sp)
+                OutlinedButton(onClick = vm::stopSync, modifier = Modifier.fillMaxWidth()) { Text(tr("Mettre en pause"), color = Forest) }
             } else if (!complete) {
                 Spacer(Modifier.height(12.dp))
                 Button(
@@ -305,7 +305,7 @@ private fun CorpusCard(vm: AppViewModel) {
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = GoldBright)
                 ) {
-                    Text(if (vm.localPages == 0) "Télécharger toute la collection" else "Reprendre le téléchargement")
+                    Text(if (vm.localPages == 0) tr("Télécharger toute la collection") else tr("Reprendre le téléchargement"))
                 }
                 Text(
                     "Une seule fois (quelques minutes, Wi-Fi conseillé). Ensuite tout fonctionne hors ligne.",
@@ -335,13 +335,13 @@ fun LetterCard(letter: Letter, terms: List<String>, subtitle: String? = null, on
                 if (subtitle != null) Text(subtitle, color = Muted, fontSize = 11.sp)
             }
             Text(
-                letter.date.ifBlank { "Date non indiquée dans la source" },
+                letter.date.ifBlank { tr("Date non indiquée dans la source") },
                 color = GoldDeep, fontSize = 12.sp, fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.height(6.dp))
             Text(highlighted(snip.text, snip.ranges), color = Ink, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 5)
             Spacer(Modifier.height(6.dp))
-            Text("Lire la lettre  →", color = Forest, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(tr("Lire la lettre  →"), color = Forest, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
     }
 }

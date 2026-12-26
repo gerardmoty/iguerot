@@ -112,8 +112,8 @@ fun TsedakaBox(modifier: Modifier = Modifier) {
             .padding(vertical = 18.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Tsedaka du Ohel", color = GoldBright, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
-        Text("Touchez la boîte pour donner au Ohel du Rabbi", color = GoldLight, fontSize = 14.sp, textAlign = TextAlign.Center)
+        Text(tr("Tsedaka du Ohel"), color = GoldBright, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+        Text(tr("Touchez la boîte pour donner au Ohel du Rabbi"), color = GoldLight, fontSize = 14.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.size(width = 250.dp, height = 240.dp).scale(boxScale.value)) {
             Canvas(Modifier.fillMaxSize()) {
@@ -140,7 +140,7 @@ fun TsedakaBox(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            "Le don se fait sur le site officiel du Ohel (ohelchabad.org).",
+            tr("Le don se fait sur le site officiel du Ohel (ohelchabad.org)."),
             color = GoldLight.copy(alpha = .75f), fontSize = 12.sp, textAlign = TextAlign.Center
         )
     }
