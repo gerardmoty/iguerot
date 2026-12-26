@@ -86,8 +86,8 @@ fun WheelScreen(vm: AppViewModel) {
         Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      // Le même bandeau que l'accueil, en plus court.
-      HomeHero(onOhel = null, heroHeight = 250.dp, sloganSize = 36.sp)
+      // Le même bandeau que l'accueil.
+      HomeHero(onOhel = { vm.showOhel = true })
       Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

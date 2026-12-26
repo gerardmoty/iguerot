@@ -1,7 +1,11 @@
-IGUEROT HAKODECH — version 2.13
+IGUEROT HAKODECH — version 2.14
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.14
+- Le bandeau de l'accueil et du compteur reprend exactement l'image du modèle de Moty
+  (le Rabbi lisant une lettre, « Une lettre. Une prière. », bouton doré, vague).
+
 NOUVEAUTÉS DE LA VERSION 2.13
 - La roue est remplacée par un compteur : les numéros des lettres défilent au hasard,
   ralentissent, puis s'arrêtent sur une vraie lettre. En dessous : numéro, date,

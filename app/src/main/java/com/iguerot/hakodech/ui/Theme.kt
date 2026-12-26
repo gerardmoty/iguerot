@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.iguerot.hakodech.core.Highlighter
 
 // Palette « nuit, or et parchemin »
-val Navy = Color(0xFF0B1520)          // bleu nuit presque noir
+val Navy = Color(0xFF0F161D)          // bleu nuit presque noir
 val NavyLight = Color(0xFF15212E)
 val Forest = Color(0xFF0F3B2E)       // émeraude profond
 val ForestDark = Color(0xFF0D2620)
@@ -22,7 +22,7 @@ val Gold = Color(0xFFCFA54A)         // or antique
 val GoldLight = Color(0xFFF3E3B5)
 val GoldBright = Color(0xFFF5DC8E)
 val GoldDeep = Color(0xFF8C6A1F)
-val Cream = Color(0xFFF6EFE2)        // parchemin
+val Cream = Color(0xFFF5ECDF)        // parchemin
 val Ink = Color(0xFF1E2B25)
 val Muted = Color(0xFF66706A)
 val Highlight = Color(0x66CFA54A)

@@ -6,6 +6,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MailOutline
@@ -227,92 +229,32 @@ fun SearchScreen(vm: AppViewModel) {
     }
 }
 
-/** Bandeau d'accueil : photo en sépia, « Une lettre. Une prière. », bouton vers le Ohel, vague dorée. */
+/**
+ * Bandeau d'accueil : l'image exacte du modèle choisi par Moty (photo, « Une lettre. Une prière. »,
+ * bouton doré et vague). Le bouton dessiné dans l'image est rendu cliquable par une zone invisible.
+ */
 @Composable
-internal fun HomeHero(
-    onOhel: (() -> Unit)?,
-    heroHeight: androidx.compose.ui.unit.Dp = 470.dp,
-    slogan: String = "Une lettre.\nUne prière.",
-    sloganSize: androidx.compose.ui.unit.TextUnit = 44.sp,
-) {
-    val sepia = remember {
-        ColorFilter.colorMatrix(
-            ColorMatrix(
-                floatArrayOf(
-                    0.393f, 0.769f, 0.189f, 0f, 0f,
-                    0.349f, 0.686f, 0.168f, 0f, 0f,
-                    0.272f, 0.534f, 0.131f, 0f, 0f,
-                    0f, 0f, 0f, 1f, 0f
-                )
-            )
-        )
-    }
-    Box(Modifier.fillMaxWidth().height(heroHeight).background(Navy)) {
-        // Photo à droite, fondue dans le noir à gauche et en bas.
+internal fun HomeHero(onOhel: (() -> Unit)?) {
+    // Image recadrée : 887 x 750 px. Bouton : x 43..608, y 527..625.
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        Modifier.fillMaxWidth().aspectRatio(887f / 750f).background(Navy)
+    ) {
+        val w = maxWidth
+        val h = maxHeight
         Image(
-            painter = painterResource(R.drawable.photo_ohel),
-            contentDescription = "Le Rabbi au Ohel",
-            contentScale = ContentScale.Crop,
-            alignment = BiasAlignment(-0.2f, -0.6f),
-            colorFilter = sepia,
-            modifier = Modifier.align(Alignment.TopEnd).fillMaxWidth(0.78f).fillMaxHeight()
+            painter = painterResource(R.drawable.accueil_bandeau),
+            contentDescription = "Le Rabbi lisant une lettre. Une lettre. Une prière.",
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.fillMaxSize()
         )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(0f to Navy, 0.30f to Navy, 0.62f to Navy.copy(alpha = .35f), 1f to Color.Transparent)
+        if (onOhel != null) {
+            Box(
+                Modifier
+                    .offset(x = w * (43f / 887f), y = h * (527f / 750f))
+                    .size(width = w * (565f / 887f), height = h * (98f / 750f))
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(onClickLabel = "Écrire au Ohel du Rabbi", onClick = onOhel)
             )
-        )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Navy.copy(alpha = .55f), 0.22f to Color.Transparent, 0.75f to Color.Transparent, 1f to Navy.copy(alpha = .7f))
-            )
-        )
-        // Lueur dorée discrète derrière le texte
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.radialGradient(listOf(Gold.copy(alpha = .14f), Color.Transparent), center = Offset(260f, 420f), radius = 700f)
-            )
-        )
-        Column(Modifier.align(Alignment.CenterStart).padding(start = 26.dp, bottom = 40.dp)) {
-            Text(
-                slogan,
-                color = GoldLight, fontSize = sloganSize, lineHeight = sloganSize * 1.14f,
-                fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium
-            )
-            Spacer(Modifier.height(14.dp))
-            Box(Modifier.width(110.dp).height(1.5.dp).background(Brush.horizontalGradient(listOf(Gold, Color.Transparent))))
-            if (onOhel != null) {
-            Spacer(Modifier.height(34.dp))
-            Row(
-                Modifier.clip(RoundedCornerShape(18.dp))
-                    .background(GoldBrush)
-                    .border(BorderStroke(1.dp, GoldDeep.copy(alpha = .6f)), RoundedCornerShape(18.dp))
-                    .clickable(onClick = onOhel)
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.MailOutline, null, tint = Navy, modifier = Modifier.size(30.dp))
-                Spacer(Modifier.width(14.dp))
-                Box(Modifier.width(1.dp).height(30.dp).background(Navy.copy(alpha = .35f)))
-                Spacer(Modifier.width(14.dp))
-                Text("Écrire au Ohel du Rabbi", color = Navy, fontSize = 19.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
-            }
-            }
-        }
-        // Vague dorée vers la partie parchemin
-        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(70.dp)) {
-            val w = size.width; val h = size.height
-            val wave = Path().apply {
-                moveTo(0f, h * 0.15f)
-                cubicTo(w * 0.30f, h * 0.95f, w * 0.65f, h * 0.95f, w, h * 0.05f)
-                lineTo(w, h); lineTo(0f, h); close()
-            }
-            drawPath(wave, Cream)
-            val edge = Path().apply {
-                moveTo(0f, h * 0.15f)
-                cubicTo(w * 0.30f, h * 0.95f, w * 0.65f, h * 0.95f, w, h * 0.05f)
-            }
-            drawPath(edge, GoldBrush, style = Stroke(width = 2.5.dp.toPx()))
         }
     }
 }
