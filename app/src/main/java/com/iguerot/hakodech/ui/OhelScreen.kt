@@ -238,29 +238,12 @@ fun OhelScreen(onBack: () -> Unit) {
                 OutlinedTextField(signerMother, { signerMother = it }, Modifier.weight(1f), label = { Text(tr("Nom de ta mère")) }, singleLine = true, colors = fieldColors)
             }
 
-            // Tsedaka avant d'écrire au Rabbi
-            Card(
-                colors = CardDefaults.cardColors(containerColor = GoldLight),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, Gold)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text(tr("Tsedaka"), color = Forest, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(
-                        tr("Il est de coutume de donner la tsedaka avant d'écrire au Rabbi."),
-                        color = Ink, fontSize = 13.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { uri.openUri(Config.DON_URL) },
-                        border = BorderStroke(1.dp, Forest)
-                    ) {
-                        Icon(Icons.Default.VolunteerActivism, null, tint = Forest)
-                        Spacer(Modifier.width(8.dp))
-                        Text(tr("Faire un don au Ohel"), color = Forest)
-                    }
-                }
-            }
+            // Tsedaka avant d'écrire au Rabbi : la boîte du 770
+            Text(
+                tr("Il est de coutume de donner la tsedaka avant d'écrire au Rabbi."),
+                color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium
+            )
+            TsedakaBox()
 
             Button(
                 onClick = ::send,

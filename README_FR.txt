@@ -1,7 +1,10 @@
-IGUEROT HAKODECH — version 2.22
+IGUEROT HAKODECH — version 2.23
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.23
+- La boîte de tsedaka du 770 apparaît aussi dans la page « Demande de bénédiction ».
+
 NOUVEAUTÉS DE LA VERSION 2.22
 - Boîte de tsedaka en forme du 770, couleur argent, avec צדקה sur le socle.
 

@@ -12,8 +12,8 @@ android {
         applicationId = "com.iguerothakodech"
         minSdk = 24
         targetSdk = 36
-        versionCode = 24
-        versionName = "2.22"
+        versionCode = 25
+        versionName = "2.23"
     }
 
     // Clé de signature PERMANENTE : chaque nouvel APK remplace le précédent sans désinstaller.
