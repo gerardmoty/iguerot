@@ -1,7 +1,10 @@
-IGUEROT HAKODECH — version 2.21
+IGUEROT HAKODECH — version 2.22
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.22
+- Boîte de tsedaka en forme du 770, couleur argent, avec צדקה sur le socle.
+
 NOUVEAUTÉS DE LA VERSION 2.21
 - Bouton drapeau 🇬🇧 EN à côté de la roue des réglages : toute l'application passe en anglais.
 - Chaque lettre a alors une traduction anglaise automatique (faite sur le téléphone),

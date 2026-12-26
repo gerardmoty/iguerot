@@ -115,17 +115,22 @@ fun TsedakaBox(modifier: Modifier = Modifier) {
         Text(tr("Tsedaka du Ohel"), color = GoldBright, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         Text(tr("Touchez la boîte pour donner au Ohel du Rabbi"), color = GoldLight, fontSize = 14.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
-        Box(Modifier.size(width = 250.dp, height = 240.dp).scale(boxScale.value)) {
+        // La boîte en forme du 770, en argent (photo fournie par Moty, recolorée), avec צדקה sur le socle.
+        Box(Modifier.size(width = 260.dp, height = 274.dp).scale(boxScale.value)) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.tsedaka_770),
+                contentDescription = "Boîte de tsedaka en forme du 770",
+                modifier = Modifier.fillMaxSize()
+            )
             Canvas(Modifier.fillMaxSize()) {
-                drawPushke(label, ohel)
-                // La pièce qui tombe
+                // La pièce qui tombe dans la fente du toit
                 if (coinAlpha.value > 0f) {
-                    val slotY = size.height * 0.30f
-                    val startY = -size.height * 0.05f
+                    val slotY = size.height * 0.15f
+                    val startY = -size.height * 0.12f
                     val cy = startY + (slotY - startY) * coinY.value
                     val r = 15.dp.toPx()
                     val squash = 1f - 0.75f * coinY.value      // la pièce se met de profil en entrant
-                    val c = Offset(size.width * 0.47f, cy)
+                    val c = Offset(size.width * 0.485f, cy)
                     drawOval(
                         Brush.radialGradient(listOf(GoldBright, Color(0xFFB8861E)), center = c, radius = r),
                         topLeft = Offset(c.x - r * squash, c.y - r), size = Size(2 * r * squash, 2 * r),
