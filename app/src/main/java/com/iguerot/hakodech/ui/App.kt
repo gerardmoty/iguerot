@@ -148,7 +148,7 @@ fun IguerotApp(vm: AppViewModel) {
                     voice = vm.speaker
                 )
             } else if (ohel) {
-                OhelScreen(onBack = { vm.showOhel = false })
+                OhelScreen(onBack = { vm.showOhel = false }, onDonate = { vm.showOhel = false; vm.tab = 0; vm.goToTsedaka = true })
             } else when (vm.tab) {
                 0 -> SearchScreen(vm)
                 1 -> WheelScreen(vm)

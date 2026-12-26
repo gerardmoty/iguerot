@@ -117,7 +117,7 @@ private class Person(name: String = "", mother: String = "") {
 }
 
 @Composable
-fun OhelScreen(onBack: () -> Unit) {
+fun OhelScreen(onBack: () -> Unit, onDonate: () -> Unit = {}) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     val prefs = remember { context.getSharedPreferences("ohel", Context.MODE_PRIVATE) }
@@ -239,11 +239,29 @@ fun OhelScreen(onBack: () -> Unit) {
             }
 
             // Tsedaka avant d'écrire au Rabbi : la boîte du 770
-            Text(
-                tr("Il est de coutume de donner la tsedaka avant d'écrire au Rabbi."),
-                color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium
-            )
-            TsedakaBox()
+            Card(
+                colors = CardDefaults.cardColors(containerColor = GoldLight),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, Gold)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(tr("Tsedaka"), color = Forest, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(
+                        tr("Il est de coutume de donner la tsedaka avant d'écrire au Rabbi."),
+                        color = Ink, fontSize = 13.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    // Mène à la boîte de tsedaka du 770, sur la page d'accueil
+                    Button(
+                        onClick = onDonate,
+                        colors = ButtonDefaults.buttonColors(containerColor = Forest, contentColor = GoldBright)
+                    ) {
+                        Icon(Icons.Default.VolunteerActivism, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(tr("Faire un don au Ohel"))
+                    }
+                }
+            }
 
             Button(
                 onClick = ::send,

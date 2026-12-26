@@ -39,6 +39,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // Navigation
     var tab by mutableIntStateOf(0)
     var showOhel by mutableStateOf(false)
+    /** Demande d'aller à la boîte de tsedaka de l'accueil (depuis la page du Ohel). */
+    var goToTsedaka by mutableStateOf(false)
 
     // Statistiques du corpus local
     var localLetters by mutableIntStateOf(0); private set

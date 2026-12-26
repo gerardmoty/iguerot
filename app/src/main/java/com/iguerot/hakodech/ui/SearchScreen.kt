@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -88,8 +89,18 @@ private val SagePale = Color(0xFFEFF1E3)
 fun SearchScreen(vm: AppViewModel) {
     val focus = LocalFocusManager.current
     val q = vm.query
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Arrivée depuis « Faire un don au Ohel » : on descend jusqu'à la boîte de tsedaka.
+    LaunchedEffect(vm.goToTsedaka) {
+        if (vm.goToTsedaka) {
+            val index = if (vm.newLetters > 0) 5 else 4
+            listState.animateScrollToItem(index)
+            vm.goToTsedaka = false
+        }
+    }
     LazyColumn(
         Modifier.fillMaxSize().background(Cream),
+        state = listState,
         contentPadding = PaddingValues(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
