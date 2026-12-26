@@ -9,11 +9,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.iguerot.hakodech"
+        applicationId = "com.iguerothakodech"
         minSdk = 24
         targetSdk = 35
-        versionCode = 17
-        versionName = "2.15"
+        versionCode = 18
+        versionName = "2.16"
     }
 
     // Clé de signature PERMANENTE : chaque nouvel APK remplace le précédent sans désinstaller.

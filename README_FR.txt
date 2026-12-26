@@ -1,7 +1,11 @@
-IGUEROT HAKODECH — version 2.15
+IGUEROT HAKODECH — version 2.16
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.16
+- Nom de package com.iguerothakodech, celui enregistré sur Google Play.
+  Attention : c'est une nouvelle application pour le téléphone ; désinstaller l'ancienne une fois.
+
 NOUVEAUTÉS DE LA VERSION 2.15
 - Android 7 minimum, comme l'exige Google Play.
 
