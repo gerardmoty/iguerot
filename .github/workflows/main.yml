@@ -17,10 +17,14 @@ jobs:
       - name: Construire les APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease
+          ./gradlew assembleDebug assembleRelease bundleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: IguerotHakodech-apk
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IguerotHakodech-GooglePlay-aab
+          path: app/build/outputs/bundle/release/*.aab
