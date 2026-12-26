@@ -10,10 +10,10 @@ android {
 
     defaultConfig {
         applicationId = "com.iguerot.hakodech"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
-        versionCode = 16
-        versionName = "2.14"
+        versionCode = 17
+        versionName = "2.15"
     }
 
     // Clé de signature PERMANENTE : chaque nouvel APK remplace le précédent sans désinstaller.

@@ -1,7 +1,10 @@
-IGUEROT HAKODECH — version 2.14
+IGUEROT HAKODECH — version 2.15
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.15
+- Android 7 minimum, comme l'exige Google Play.
+
 NOUVEAUTÉS DE LA VERSION 2.14
 - Le bandeau de l'accueil et du compteur reprend exactement l'image du modèle de Moty
   (le Rabbi lisant une lettre, « Une lettre. Une prière. », bouton doré, vague).
