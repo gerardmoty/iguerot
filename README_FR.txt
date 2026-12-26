@@ -1,7 +1,11 @@
-IGUEROT HAKODECH — version 2.19
+IGUEROT HAKODECH — version 2.20
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.20
+- Boîte de tsedaka royale en argent ciselé, avec couronne en or.
+- Vrai bruit de pièce qui tombe et rebondit dans la boîte.
+
 NOUVEAUTÉS DE LA VERSION 2.19
 - « Partager » envoie maintenant la lettre entière (numéro, date, texte, référence) :
   l'ami reçoit bien la même lettre.

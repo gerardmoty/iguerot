@@ -115,7 +115,7 @@ fun TsedakaBox(modifier: Modifier = Modifier) {
         Text("Tsedaka du Ohel", color = GoldBright, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         Text("Touchez la boîte pour donner au Ohel du Rabbi", color = GoldLight, fontSize = 14.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
-        Box(Modifier.size(width = 220.dp, height = 210.dp).scale(boxScale.value)) {
+        Box(Modifier.size(width = 250.dp, height = 240.dp).scale(boxScale.value)) {
             Canvas(Modifier.fillMaxSize()) {
                 drawPushke(label, ohel)
                 // La pièce qui tombe
@@ -146,62 +146,131 @@ fun TsedakaBox(modifier: Modifier = Modifier) {
     }
 }
 
-/** Dessine une boîte en perspective : face avant, côté droit, dessus avec la fente. */
+// Argent : reflets clairs, gris moyens, ombres.
+private val SilverHi = Color(0xFFFAFBFC)
+private val SilverLight = Color(0xFFE3E7EB)
+private val SilverMid = Color(0xFFB9C0C7)
+private val SilverDark = Color(0xFF7D858E)
+private val SilverDeep = Color(0xFF4A5058)
+
+/** Dessine une boîte en argent ciselé, en perspective : face avant, côté droit, dessus avec la fente. */
 private fun DrawScope.drawPushke(label: androidx.compose.ui.text.TextLayoutResult, ohel: androidx.compose.ui.text.TextLayoutResult) {
     val w = size.width; val h = size.height
     val fx0 = w * 0.12f; val fx1 = w * 0.74f          // face avant
-    val fy0 = h * 0.36f; val fy1 = h * 0.94f
+    val fy0 = h * 0.36f; val fy1 = h * 0.92f
     val dx = w * 0.16f; val dy = h * 0.13f            // profondeur
+    val cr = androidx.compose.ui.geometry.CornerRadius(10f, 10f)
 
     // Ombre au sol
     drawOval(
-        Brush.radialGradient(listOf(Color.Black.copy(alpha = .45f), Color.Transparent),
-            center = Offset((fx0 + fx1 + dx) / 2, fy1 + 4f), radius = w * 0.45f),
-        topLeft = Offset(fx0 - 10f, fy1 - 10f), size = Size(fx1 - fx0 + dx + 20f, 26f)
+        Brush.radialGradient(listOf(Color.Black.copy(alpha = .5f), Color.Transparent),
+            center = Offset((fx0 + fx1 + dx) / 2, fy1 + 6f), radius = w * 0.45f),
+        topLeft = Offset(fx0 - 10f, fy1 - 8f), size = Size(fx1 - fx0 + dx + 20f, 28f)
     )
-    // Côté droit (plus sombre)
+    // Côté droit
     val side = Path().apply {
         moveTo(fx1, fy0); lineTo(fx1 + dx, fy0 - dy); lineTo(fx1 + dx, fy1 - dy); lineTo(fx1, fy1); close()
     }
-    drawPath(side, Brush.horizontalGradient(listOf(Color(0xFF7A5A17), Color(0xFF4E3A0E)), startX = fx1, endX = fx1 + dx))
-    // Dessus (plus clair)
+    drawPath(side, Brush.linearGradient(listOf(SilverDark, SilverDeep, Color(0xFF6B727A)),
+        start = Offset(fx1, fy0), end = Offset(fx1 + dx, fy1)))
+    // Cannelures verticales sur le côté
+    for (k in 1..3) {
+        val x = fx1 + dx * k / 4f
+        val yTop = fy0 - dy * k / 4f
+        drawLine(SilverMid.copy(alpha = .55f), Offset(x, yTop + 8f), Offset(x, yTop + (fy1 - fy0) - 8f), 1.2f)
+    }
+    // Dessus
     val top = Path().apply {
         moveTo(fx0, fy0); lineTo(fx0 + dx, fy0 - dy); lineTo(fx1 + dx, fy0 - dy); lineTo(fx1, fy0); close()
     }
-    drawPath(top, Brush.verticalGradient(listOf(GoldBright, Color(0xFFD9B259)), startY = fy0 - dy, endY = fy0))
-    // Fente sur le dessus
+    drawPath(top, Brush.linearGradient(listOf(SilverHi, SilverLight, SilverMid),
+        start = Offset(fx0, fy0 - dy), end = Offset(fx1 + dx, fy0)))
+    // Fente, avec un liseré clair
     val sx = (fx0 + fx1 + dx) / 2; val sy = fy0 - dy / 2
     val slot = Path().apply {
         moveTo(sx - w * 0.15f, sy + 3f); lineTo(sx - w * 0.15f + dx * .25f, sy - 4f)
         lineTo(sx + w * 0.15f + dx * .25f, sy - 4f); lineTo(sx + w * 0.15f, sy + 3f); close()
     }
-    drawPath(slot, Color(0xFF1A1206))
-    // Face avant
-    drawRect(
-        Brush.linearGradient(listOf(Color(0xFFE9C66A), Color(0xFFC4972E), Color(0xFF9C7420)),
+    drawPath(slot, Color(0xFF15181C))
+    drawPath(slot, SilverHi, style = Stroke(1.2f))
+
+    // Face avant : argent poli
+    drawRoundRect(
+        Brush.linearGradient(listOf(SilverHi, SilverMid, SilverLight, SilverDark),
             start = Offset(fx0, fy0), end = Offset(fx1, fy1)),
-        topLeft = Offset(fx0, fy0), size = Size(fx1 - fx0, fy1 - fy0)
+        topLeft = Offset(fx0, fy0), size = Size(fx1 - fx0, fy1 - fy0), cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f)
     )
-    // Reflet vertical
+    // Grand reflet
     drawRect(
-        Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0f), Color.White.copy(alpha = .28f), Color.White.copy(alpha = 0f)),
-            startX = fx0 + (fx1 - fx0) * .08f, endX = fx0 + (fx1 - fx0) * .32f),
-        topLeft = Offset(fx0 + (fx1 - fx0) * .08f, fy0), size = Size((fx1 - fx0) * .24f, fy1 - fy0)
+        Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0f), Color.White.copy(alpha = .55f), Color.White.copy(alpha = 0f)),
+            startX = fx0 + (fx1 - fx0) * .05f, endX = fx0 + (fx1 - fx0) * .28f),
+        topLeft = Offset(fx0 + (fx1 - fx0) * .05f, fy0), size = Size((fx1 - fx0) * .23f, fy1 - fy0)
     )
-    // Cadre émeraude au centre avec « צדקה »
+    // Moulures en haut et en bas
+    for (y in listOf(fy0 + 7f, fy1 - 9f)) {
+        drawLine(SilverDeep.copy(alpha = .6f), Offset(fx0 + 4f, y), Offset(fx1 - 4f, y), 1.5f)
+        drawLine(SilverHi, Offset(fx0 + 4f, y + 2f), Offset(fx1 - 4f, y + 2f), 1f)
+    }
+    // Ciselures : petites perles le long des moulures
+    val n = 9
+    for (i in 0..n) {
+        val x = fx0 + 10f + (fx1 - fx0 - 20f) * i / n
+        for (y in listOf(fy0 + 14f, fy1 - 16f)) {
+            drawCircle(SilverHi, radius = 2.4f, center = Offset(x - .6f, y - .6f))
+            drawCircle(SilverDark, radius = 2.4f, center = Offset(x, y), style = Stroke(.8f))
+        }
+    }
+    // Cartouche bleu nuit avec « צדקה » et « OHEL », entouré d'argent
     val m = (fx1 - fx0) * 0.12f
-    val px0 = fx0 + m; val px1 = fx1 - m; val py0 = fy0 + (fy1 - fy0) * .22f; val py1 = fy1 - (fy1 - fy0) * .18f
-    drawRoundRect(Forest, topLeft = Offset(px0, py0), size = Size(px1 - px0, py1 - py0),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f))
-    drawRoundRect(GoldDeep, topLeft = Offset(px0, py0), size = Size(px1 - px0, py1 - py0),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f), style = Stroke(2f))
+    val px0 = fx0 + m; val px1 = fx1 - m; val py0 = fy0 + (fy1 - fy0) * .40f; val py1 = fy1 - (fy1 - fy0) * .17f
+    drawRoundRect(SilverDeep, topLeft = Offset(px0 - 3f, py0 - 3f), size = Size(px1 - px0 + 6f, py1 - py0 + 6f), cornerRadius = cr)
+    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF1C2B3C), Navy), startY = py0, endY = py1),
+        topLeft = Offset(px0, py0), size = Size(px1 - px0, py1 - py0), cornerRadius = cr)
+    drawRoundRect(SilverHi.copy(alpha = .8f), topLeft = Offset(px0 + 3f, py0 + 3f), size = Size(px1 - px0 - 6f, py1 - py0 - 6f),
+        cornerRadius = cr, style = Stroke(1f))
     val totalH = label.size.height + ohel.size.height
     val ty = (py0 + py1 - totalH) / 2
     drawText(label, topLeft = Offset((px0 + px1 - label.size.width) / 2, ty))
     drawText(ohel, topLeft = Offset((px0 + px1 - ohel.size.width) / 2, ty + label.size.height - 4f))
+    // Couronne royale (כתר) en or au-dessus du cartouche
+    run {
+        val cx = (fx0 + fx1) / 2
+        val cw = (fx1 - fx0) * 0.42f
+        val cb = py0 - 7f                      // base de la couronne
+        val ch = (py0 - (fy0 + 22f)) * 0.9f    // hauteur disponible
+        val crownPath = Path().apply {
+            moveTo(cx - cw / 2, cb)
+            lineTo(cx - cw / 2, cb - ch * .55f)
+            lineTo(cx - cw / 4, cb - ch * .30f)
+            lineTo(cx, cb - ch)
+            lineTo(cx + cw / 4, cb - ch * .30f)
+            lineTo(cx + cw / 2, cb - ch * .55f)
+            lineTo(cx + cw / 2, cb)
+            close()
+        }
+        drawPath(crownPath, Brush.verticalGradient(listOf(GoldBright, Color(0xFFC9982F), GoldDeep), startY = cb - ch, endY = cb))
+        drawPath(crownPath, GoldDeep, style = Stroke(1.3f))
+        // bandeau et pierres
+        drawRect(Brush.verticalGradient(listOf(GoldBright, GoldDeep), startY = cb - 7f, endY = cb),
+            topLeft = Offset(cx - cw / 2, cb - 7f), size = Size(cw, 7f))
+        drawCircle(Color(0xFF1F5C9E), radius = 3.2f, center = Offset(cx, cb - 3.5f))
+        drawCircle(Color(0xFF9E1F2F), radius = 2.6f, center = Offset(cx - cw / 3, cb - 3.5f))
+        drawCircle(Color(0xFF9E1F2F), radius = 2.6f, center = Offset(cx + cw / 3, cb - 3.5f))
+        for (pt in listOf(Offset(cx, cb - ch), Offset(cx - cw / 2, cb - ch * .55f), Offset(cx + cw / 2, cb - ch * .55f))) {
+            drawCircle(SilverHi, radius = 3.4f, center = pt)
+            drawCircle(GoldDeep, radius = 3.4f, center = pt, style = Stroke(.8f))
+        }
+    }
+    // Filets d'or le long de la face avant
+    drawRoundRect(Gold.copy(alpha = .85f), topLeft = Offset(fx0 + 3f, fy0 + 3f), size = Size(fx1 - fx0 - 6f, fy1 - fy0 - 6f),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f, 3f), style = Stroke(1.4f))
+    // Petits pieds en argent
+    for (x in listOf(fx0 + 12f, fx1 - 12f)) {
+        drawOval(Brush.verticalGradient(listOf(SilverLight, SilverDeep), startY = fy1, endY = fy1 + 9f),
+            topLeft = Offset(x - 9f, fy1 - 2f), size = Size(18f, 11f))
+    }
     // Arêtes
-    val edge = Color(0xFF6B4E12)
-    drawLine(edge, Offset(fx1, fy0), Offset(fx1, fy1), 2f)
-    drawLine(Color(0xFFFFF1C2), Offset(fx0, fy0), Offset(fx1, fy0), 2f)
-    drawLine(edge, Offset(fx1, fy0), Offset(fx1 + dx, fy0 - dy), 1.5f)
+    drawLine(SilverHi, Offset(fx0, fy0), Offset(fx1, fy0), 2f)
+    drawLine(SilverDeep, Offset(fx1, fy0), Offset(fx1, fy1), 2f)
+    drawLine(SilverDark, Offset(fx1, fy0), Offset(fx1 + dx, fy0 - dy), 1.5f)
 }
