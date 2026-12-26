@@ -212,9 +212,9 @@ fun LetterScreen(
                         TextButton(onClick = {
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, "${letter.reference}\n${letter.date}\n${letter.sourceUrl}")
+                                putExtra(Intent.EXTRA_TEXT, shareText(letter))
                             }
-                            context.startActivity(Intent.createChooser(send, "Partager la référence"))
+                            context.startActivity(Intent.createChooser(send, "Partager la lettre"))
                         }) {
                             Icon(Icons.Default.Share, null, tint = Gold)
                             Spacer(Modifier.width(6.dp))
@@ -231,5 +231,23 @@ fun LetterScreen(
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/**
+ * Texte partagé : la lettre elle-même (numéro, date, texte intégral, référence).
+ * Le lien seul ouvrait la page de koulam.app, qui contient plusieurs lettres :
+ * l'ami voyait alors une autre lettre en premier.
+ */
+internal fun shareText(letter: com.iguerot.hakodech.data.Letter): String = buildString {
+    append("✉️ ").append(letter.title)
+    if (letter.date.isNotBlank()) append(" — ").append(letter.date)
+    append("\n\n")
+    append(letter.body.trim())
+    append("\n\n📖 Référence : ").append(letter.reference)
+    append("\nTraduction : koulam.app (page ").append(letter.page).append(")")
+    append("\n").append(letter.sourceUrl)
+    if (com.iguerot.hakodech.Config.PARTAGE_URL.isNotBlank()) {
+        append("\n\nApplication Iguerot Hakodech : ").append(com.iguerot.hakodech.Config.PARTAGE_URL)
     }
 }

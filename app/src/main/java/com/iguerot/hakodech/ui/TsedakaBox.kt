@@ -69,10 +69,16 @@ fun TsedakaBox(modifier: Modifier = Modifier) {
     val boxScale = remember { Animatable(1f) }
     var busy by remember { mutableStateOf(false) }
     val measurer = rememberTextMeasurer()
+    val ohel = remember(measurer) {
+        measurer.measure(
+            AnnotatedString("OHEL"),
+            style = TextStyle(color = GoldLight, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp, fontFamily = FontFamily.Serif)
+        )
+    }
     val label = remember(measurer) {
         measurer.measure(
             AnnotatedString("צדקה"),
-            style = TextStyle(color = GoldBright, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+            style = TextStyle(color = GoldBright, fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         )
     }
 
@@ -106,12 +112,12 @@ fun TsedakaBox(modifier: Modifier = Modifier) {
             .padding(vertical = 18.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Boîte de tsedaka", color = GoldBright, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+        Text("Tsedaka du Ohel", color = GoldBright, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         Text("Touchez la boîte pour donner au Ohel du Rabbi", color = GoldLight, fontSize = 14.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.size(width = 220.dp, height = 210.dp).scale(boxScale.value)) {
             Canvas(Modifier.fillMaxSize()) {
-                drawPushke(label)
+                drawPushke(label, ohel)
                 // La pièce qui tombe
                 if (coinAlpha.value > 0f) {
                     val slotY = size.height * 0.30f
@@ -141,7 +147,7 @@ fun TsedakaBox(modifier: Modifier = Modifier) {
 }
 
 /** Dessine une boîte en perspective : face avant, côté droit, dessus avec la fente. */
-private fun DrawScope.drawPushke(label: androidx.compose.ui.text.TextLayoutResult) {
+private fun DrawScope.drawPushke(label: androidx.compose.ui.text.TextLayoutResult, ohel: androidx.compose.ui.text.TextLayoutResult) {
     val w = size.width; val h = size.height
     val fx0 = w * 0.12f; val fx1 = w * 0.74f          // face avant
     val fy0 = h * 0.36f; val fy1 = h * 0.94f
@@ -189,7 +195,10 @@ private fun DrawScope.drawPushke(label: androidx.compose.ui.text.TextLayoutResul
         cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f))
     drawRoundRect(GoldDeep, topLeft = Offset(px0, py0), size = Size(px1 - px0, py1 - py0),
         cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f), style = Stroke(2f))
-    drawText(label, topLeft = Offset((px0 + px1 - label.size.width) / 2, (py0 + py1 - label.size.height) / 2))
+    val totalH = label.size.height + ohel.size.height
+    val ty = (py0 + py1 - totalH) / 2
+    drawText(label, topLeft = Offset((px0 + px1 - label.size.width) / 2, ty))
+    drawText(ohel, topLeft = Offset((px0 + px1 - ohel.size.width) / 2, ty + label.size.height - 4f))
     // Arêtes
     val edge = Color(0xFF6B4E12)
     drawLine(edge, Offset(fx1, fy0), Offset(fx1, fy1), 2f)

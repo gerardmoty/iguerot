@@ -1,7 +1,12 @@
-IGUEROT HAKODECH — version 2.18
+IGUEROT HAKODECH — version 2.19
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.19
+- « Partager » envoie maintenant la lettre entière (numéro, date, texte, référence) :
+  l'ami reçoit bien la même lettre.
+- Boîte « Tsedaka du Ohel », avec OHEL écrit sur la boîte.
+
 NOUVEAUTÉS DE LA VERSION 2.18
 - Cible Android 16 (niveau 36), comme l'exige Google Play.
 
