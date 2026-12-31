@@ -1,7 +1,13 @@
-IGUEROT HAKODECH — version 2.24
+IGUEROT HAKODECH — version 2.25
 Application Android connectée à la collection française Koulam (https://koulam.app/iguerot/)
 
 ==================================================================
+NOUVEAUTÉS DE LA VERSION 2.25
+- 5 langues : français, anglais, hébreu, espagnol, russe (menu du drapeau, à côté des réglages).
+- En hébreu, l'écran passe de droite à gauche.
+- Chaque lettre a une traduction automatique dans la langue choisie, clairement indiquée,
+  au-dessus du texte français de koulam.app.
+
 NOUVEAUTÉS DE LA VERSION 2.24
 - Page du Ohel : le bouton « Faire un don au Ohel » mène directement à la boîte de tsedaka de l'accueil.
 

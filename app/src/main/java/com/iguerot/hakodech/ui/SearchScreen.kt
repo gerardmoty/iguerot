@@ -115,7 +115,7 @@ fun SearchScreen(vm: AppViewModel) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            if (vm.newLetters == 1) tr("Une nouvelle lettre publiée !") else tr("${fmt(vm.newLetters)} nouvelles lettres publiées !", "${fmt(vm.newLetters)} new letters published!"),
+                            if (vm.newLetters == 1) tr("Une nouvelle lettre publiée !") else trn("{0} nouvelles lettres publiées !", fmt(vm.newLetters)),
                             color = Forest, fontWeight = FontWeight.Bold
                         )
                         Text(tr("Touchez « Télécharger » pour les ajouter."), color = Ink, fontSize = 12.sp)
@@ -209,20 +209,20 @@ fun SearchScreen(vm: AppViewModel) {
             item {
                 Column(Hpad) {
                     val head = when {
-                        q.number != null -> if (vm.results.isEmpty()) "" else tr("Lettre n°${q.number}", "Letter no. ${q.number}")
+                        q.number != null -> if (vm.results.isEmpty()) "" else trn("Lettre n°{0}", q.number!!)
                         vm.resultTotal == 0 -> tr("Aucune lettre trouvée")
                         vm.resultTotal == 1 -> tr("1 lettre trouvée")
-                        else -> tr("${fmt(vm.resultTotal)} lettres trouvées", "${fmt(vm.resultTotal)} letters found")
+                        else -> trn("{0} lettres trouvées", fmt(vm.resultTotal))
                     }
                     if (head.isNotEmpty()) Text(head, color = Forest, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     q.theme?.let { th ->
                         Text(
-                            tr("Recherche élargie (« ${th.label} ») : ", "Extended search (“${tr(th.label)}”): ") + th.terms.joinToString(", ") { it.removeSuffix("*") },
+                            trn("Recherche élargie (« {0} ») : ", tr(th.label)) + th.terms.joinToString(", ") { it.removeSuffix("*") },
                             color = Muted, fontSize = 12.sp
                         )
                     }
                     if (vm.resultTotal > vm.results.size && q.number == null) {
-                        Text(tr("Affichage des ${vm.results.size} premières, par ordre de numéro.", "Showing the first ${vm.results.size}, in number order."), color = Muted, fontSize = 12.sp)
+                        Text(trn("Affichage des {0} premières, par ordre de numéro.", vm.results.size), color = Muted, fontSize = 12.sp)
                     }
                     vm.searchMessage?.let { Text(it, color = Color(0xFF9E3D32)) }
                     if (q.number == null && vm.localLetters < LetterRepository.ANNOUNCED_LETTERS && vm.resultTotal == 0) {
@@ -289,12 +289,12 @@ private fun CorpusCard(vm: AppViewModel) {
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        tr("${fmt(vm.localLetters)} lettres disponibles", "${fmt(vm.localLetters)} letters available"),
+                        trn("{0} lettres disponibles", fmt(vm.localLetters)),
                         color = ForestDark, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif
                     )
                     Text(
                         if (complete) tr("Consultables hors connexion")
-                        else tr("${fmt(vm.localPages)} / ${fmt(totalPages)} pages téléchargées", "${fmt(vm.localPages)} / ${fmt(totalPages)} pages downloaded"),
+                        else trn("{0} / {1} pages téléchargées", fmt(vm.localPages), fmt(totalPages)),
                         color = Muted, fontSize = 15.sp
                     )
                 }
@@ -307,7 +307,7 @@ private fun CorpusCard(vm: AppViewModel) {
                     color = Gold, trackColor = GoldLight
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(tr("Téléchargement page ${s.donePages} / ${s.totalPages}… (l'application doit rester ouverte)", "Downloading page ${s.donePages} / ${s.totalPages}… (keep the app open)"), color = Muted, fontSize = 12.sp)
+                Text(trn("Téléchargement page {0} / {1}… (l'application doit rester ouverte)", s.donePages, s.totalPages), color = Muted, fontSize = 12.sp)
                 OutlinedButton(onClick = vm::stopSync, modifier = Modifier.fillMaxWidth()) { Text(tr("Mettre en pause"), color = Forest) }
             } else if (!complete) {
                 Spacer(Modifier.height(12.dp))

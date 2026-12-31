@@ -39,20 +39,29 @@ import kotlin.coroutines.resumeWithException
  * Le texte français d'origine reste toujours affiché sous la traduction.
  */
 object AutoTranslate {
-    private val translator: Translator by lazy {
+    private val translators = HashMap<AppLang, Translator>()
+    private fun translator(lang: AppLang): Translator = translators.getOrPut(lang) {
+        val target = when (lang) {
+            AppLang.HE -> TranslateLanguage.HEBREW
+            AppLang.ES -> TranslateLanguage.SPANISH
+            AppLang.RU -> TranslateLanguage.RUSSIAN
+            else -> TranslateLanguage.ENGLISH
+        }
         Translation.getClient(
             TranslatorOptions.Builder()
                 .setSourceLanguage(TranslateLanguage.FRENCH)
-                .setTargetLanguage(TranslateLanguage.ENGLISH)
+                .setTargetLanguage(target)
                 .build()
         )
     }
-    private val cache = HashMap<Long, String>()
+    private val cache = HashMap<String, String>()
 
-    fun cached(id: Long): String? = cache[id]
+    fun cached(id: Long, lang: AppLang): String? = cache["${lang.code}:$id"]
 
-    suspend fun translate(id: Long, text: String): String {
-        cache[id]?.let { return it }
+    suspend fun translate(id: Long, text: String, lang: AppLang): String {
+        val key = "${lang.code}:$id"
+        cache[key]?.let { return it }
+        val translator = translator(lang)
         suspendCancellableCoroutine<Unit> { c ->
             translator.downloadModelIfNeeded(DownloadConditions.Builder().build())
                 .addOnSuccessListener { c.resume(Unit) }
@@ -66,7 +75,7 @@ object AutoTranslate {
                     .addOnFailureListener { c.resumeWithException(it) }
             }
         }.joinToString("\n")
-        cache[id] = out
+        cache[key] = out
         return out
     }
 }
@@ -74,14 +83,15 @@ object AutoTranslate {
 /** Carte « English — automatic translation », affichée au-dessus du texte français. */
 @Composable
 fun EnglishTranslationCard(id: Long, french: String, fontSize: Float) {
-    var english by remember(id) { mutableStateOf(AutoTranslate.cached(id)) }
-    var error by remember(id) { mutableStateOf<String?>(null) }
-    LaunchedEffect(id) {
+    val lang = Lang.current
+    var english by remember(id, lang) { mutableStateOf(AutoTranslate.cached(id, lang)) }
+    var error by remember(id, lang) { mutableStateOf<String?>(null) }
+    LaunchedEffect(id, lang) {
         if (english == null) {
             try {
-                english = AutoTranslate.translate(id, french)
+                english = AutoTranslate.translate(id, french, lang)
             } catch (e: Exception) {
-                error = "The automatic translation is not available right now (an Internet connection is needed the first time)."
+                error = cardText(lang, 2)
             }
         }
     }
@@ -91,9 +101,9 @@ fun EnglishTranslationCard(id: Long, french: String, fontSize: Float) {
         border = BorderStroke(1.5.dp, GoldBrush)
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
-            Text("ENGLISH — AUTOMATIC TRANSLATION", color = GoldDeep, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)
+            Text(cardText(lang, 0), color = GoldDeep, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)
             Text(
-                "Machine translation of the French text below. It may contain errors: the French translation (koulam.app) is the reference.",
+                cardText(lang, 1),
                 color = Muted, fontSize = 12.sp
             )
             Spacer(Modifier.height(10.dp))
@@ -106,11 +116,39 @@ fun EnglishTranslationCard(id: Long, french: String, fontSize: Float) {
                 }
                 error != null -> Text(error!!, color = Color(0xFF9E3D32), fontSize = 13.sp)
                 else -> {
-                    Text("Automatic translation in progress…", color = Muted, fontSize = 13.sp)
+                    Text(cardText(lang, 3), color = Muted, fontSize = 13.sp)
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(Modifier.fillMaxWidth(), color = Gold, trackColor = GoldLight)
                 }
             }
         }
     }
+}
+
+/** Textes de la carte de traduction : titre, avertissement, erreur, en cours. */
+private fun cardText(lang: AppLang, i: Int): String = when (lang) {
+    AppLang.HE -> listOf(
+        "עברית — תרגום אוטומטי",
+        "תרגום ממוחשב של הטקסט הצרפתי שלמטה. ייתכנו בו טעויות: התרגום הצרפתי (koulam.app) הוא המקור.",
+        "התרגום האוטומטי אינו זמין כרגע (בפעם הראשונה דרוש חיבור לאינטרנט).",
+        "תרגום אוטומטי בתהליך…"
+    )[i]
+    AppLang.ES -> listOf(
+        "ESPAÑOL — TRADUCCIÓN AUTOMÁTICA",
+        "Traducción automática del texto francés de abajo. Puede contener errores: la traducción francesa (koulam.app) es la referencia.",
+        "La traducción automática no está disponible ahora (la primera vez se necesita Internet).",
+        "Traducción automática en curso…"
+    )[i]
+    AppLang.RU -> listOf(
+        "РУССКИЙ — АВТОМАТИЧЕСКИЙ ПЕРЕВОД",
+        "Машинный перевод французского текста ниже. Возможны ошибки: основным остаётся французский перевод (koulam.app).",
+        "Автоматический перевод сейчас недоступен (в первый раз нужен интернет).",
+        "Идёт автоматический перевод…"
+    )[i]
+    else -> listOf(
+        "ENGLISH — AUTOMATIC TRANSLATION",
+        "Machine translation of the French text below. It may contain errors: the French translation (koulam.app) is the reference.",
+        "The automatic translation is not available right now (an Internet connection is needed the first time).",
+        "Automatic translation in progress…"
+    )[i]
 }

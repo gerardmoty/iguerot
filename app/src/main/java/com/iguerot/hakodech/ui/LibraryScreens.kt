@@ -45,7 +45,7 @@ fun FavoritesScreen(vm: AppViewModel) {
     ) {
         item {
             Text(tr("Mes lettres favorites"), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Forest, fontFamily = FontFamily.Serif)
-            if (vm.favorites.isNotEmpty()) Text(tr("${vm.favorites.size} lettre(s)", "${vm.favorites.size} letter(s)"), color = Muted)
+            if (vm.favorites.isNotEmpty()) Text(trn("{0} lettre(s)", vm.favorites.size), color = Muted)
         }
         if (vm.favorites.isEmpty()) item {
             EmptyState(Icons.Default.FavoriteBorder, "Aucune lettre favorite pour le moment.\nOuvre une lettre et touche le cœur pour la garder ici.")

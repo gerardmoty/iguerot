@@ -131,7 +131,7 @@ fun LetterScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                if (letter.numbered) tr("LETTRE N°${letter.number}", "LETTER NO. ${letter.number}") else tr("COMPLÉMENTS"),
+                if (letter.numbered) trn("LETTRE N°{0}", letter.number) else tr("COMPLÉMENTS"),
                 color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, fontSize = 13.sp
             )
             Text(letter.title, color = Forest, fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
@@ -178,8 +178,12 @@ fun LetterScreen(
                 if (mine) speaker.error?.let { Text(it, color = Color(0xFF9E3D32), fontSize = 12.sp) }
             }
 
-            if (Lang.english) EnglishTranslationCard(letter.id, letter.body, fontSize)
+            if (!Lang.isFrench) EnglishTranslationCard(letter.id, letter.body, fontSize)
 
+            // Le texte français de koulam.app reste toujours de gauche à droite.
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+            ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
@@ -196,6 +200,7 @@ fun LetterScreen(
                         fontFamily = FontFamily.Serif
                     )
                 }
+            }
             }
 
             // Référence et source

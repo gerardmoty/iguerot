@@ -94,7 +94,7 @@ fun WheelScreen(vm: AppViewModel) {
       ) {
         Text(tr("Le compteur des lettres"), fontSize = 28.sp, color = ForestDark, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         Text(
-            tr("Touchez le compteur : il choisit une lettre parmi les ${fmt(max)}.", "Tap the counter: it chooses a letter among the ${fmt(max)}."),
+            trn("Touchez le compteur : il choisit une lettre parmi les {0}.", fmt(max)),
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(18.dp))

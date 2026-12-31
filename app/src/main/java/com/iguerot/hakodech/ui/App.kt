@@ -90,15 +90,8 @@ fun IguerotApp(vm: AppViewModel) {
                         IconButton(onClick = { if (open != null) vm.closeLetter(); vm.showSettings = true }) {
                             Icon(Icons.Default.Settings, contentDescription = tr("Réglages"), tint = Gold)
                         }
-                        // Drapeau : touche pour passer en anglais (ou revenir en français)
-                        Box(
-                            Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
-                                .border(androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .7f)), androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
-                                .clickable { Lang.toggle(ctx) }
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(if (Lang.english) "🇫🇷 FR" else "🇬🇧 EN", color = GoldLight, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        }
+                        // Drapeau : touche pour choisir la langue
+                        LanguagePicker()
                     }
                 },
                 actions = {

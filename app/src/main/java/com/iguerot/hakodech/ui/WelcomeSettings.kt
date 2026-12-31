@@ -109,10 +109,7 @@ fun WelcomeScreen(onDone: (name: String, email: String, consent: Boolean) -> Uni
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("Bienvenue"), color = Forest, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
-                        val ctx = androidx.compose.ui.platform.LocalContext.current
-                        TextButton(onClick = { Lang.toggle(ctx) }) {
-                            Text(if (Lang.english) "🇫🇷 Français" else "🇬🇧 English", color = GoldDeep, fontWeight = FontWeight.SemiBold)
-                        }
+                        LanguagePicker(textColor = GoldDeep, borderColor = Gold, showLabel = true)
                     }
                     Text(tr("Pour entrer dans l'application, indique ton prénom et ton adresse e-mail."), color = Muted, fontSize = 14.sp)
                     OutlinedTextField(
@@ -208,7 +205,7 @@ fun SettingsScreen(settings: Settings, onAlertsChanged: (Boolean) -> Unit, onEdi
                         Text(it, color = if (it.startsWith("✓")) Forest else Color(0xFF9E3D32), fontSize = 13.sp)
                     }
                 }
-                Text(tr("Taille du texte des lettres : ${settings.textSize.toInt()}", "Letter text size: ${settings.textSize.toInt()}"), color = Ink, fontSize = 14.sp)
+                Text(trn("Taille du texte des lettres : {0}", settings.textSize.toInt()), color = Ink, fontSize = 14.sp)
                 Slider(
                     value = settings.textSize, onValueChange = { settings.updateTextSize(it) },
                     valueRange = 13f..28f, steps = 14,

@@ -17,7 +17,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             IguerotTheme {
                 val vm: AppViewModel = viewModel()
-                IguerotApp(vm)
+                // En hébreu, tout l'écran passe de droite à gauche.
+                val dir = if (com.iguerot.hakodech.ui.Lang.current.rtl)
+                    androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides dir
+                ) {
+                    IguerotApp(vm)
+                }
             }
         }
     }
